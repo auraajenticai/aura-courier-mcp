@@ -1088,6 +1088,7 @@ app.get("/robots.txt", (_req, res) => {
         "User-agent: *",
         "Allow: /",
         "Disallow: /admin/",
+        "Disallow: /health",
         "",
         "User-agent: Googlebot",
         "Allow: /",
@@ -1109,12 +1110,11 @@ app.get("/robots.txt", (_req, res) => {
 });
 
 app.get("/sitemap.xml", (_req, res) => {
-  const lastmod = "2026-12-05";
+  const lastmod = "2026-12-06";
   const urls = [
     { loc: "https://courier.auraajenticai.cloud/", freq: "daily", prio: "1.0" },
     { loc: "https://courier.auraajenticai.cloud/guide", freq: "weekly", prio: "0.9" },
     { loc: "https://courier.auraajenticai.cloud/simulator", freq: "weekly", prio: "0.8" },
-    { loc: "https://courier.auraajenticai.cloud/health.html", freq: "daily", prio: "0.6" },
     { loc: "https://courier.auraajenticai.cloud/llms.txt", freq: "weekly", prio: "0.7" },
     { loc: "https://courier.auraajenticai.cloud/privacy", freq: "monthly", prio: "0.4" },
     { loc: "https://courier.auraajenticai.cloud/terms", freq: "monthly", prio: "0.4" },
@@ -1195,6 +1195,10 @@ app.get("/terms", (_req, res) => {
       res.redirect("/");
     }
   });
+});
+
+app.get("/fraud-checker", (_req, res) => {
+  res.redirect(301, "https://auraajenticai.cloud/bd-courier-fraud-checker");
 });
 
 app.get("/guide", (_req, res) => {

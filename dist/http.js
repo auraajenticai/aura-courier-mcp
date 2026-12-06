@@ -899,6 +899,91 @@ app.get("/health", (req, res) => {
     };
     return res.json(detailed);
 });
+const COURIER_INDEXNOW_KEY = "b4e9d1c27a5f3081c6e4a2b9f0d81357";
+app.get("/robots.txt", (_req, res) => {
+    res
+        .type("text/plain; charset=utf-8")
+        .set("Cache-Control", "public, max-age=3600")
+        .send([
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /admin/",
+        "Disallow: /health",
+        "",
+        "User-agent: Googlebot",
+        "Allow: /",
+        "",
+        "User-agent: Bingbot",
+        "Allow: /",
+        "",
+        "User-agent: GPTBot",
+        "Allow: /",
+        "",
+        "User-agent: PerplexityBot",
+        "Allow: /",
+        "",
+        "Sitemap: https://courier.auraajenticai.cloud/sitemap.xml",
+        "# AI Discovery Guide: https://courier.auraajenticai.cloud/llms.txt",
+        "",
+    ].join("\n"));
+});
+app.get("/sitemap.xml", (_req, res) => {
+    const lastmod = "2026-12-06";
+    const urls = [
+        { loc: "https://courier.auraajenticai.cloud/", freq: "daily", prio: "1.0" },
+        { loc: "https://courier.auraajenticai.cloud/guide", freq: "weekly", prio: "0.9" },
+        { loc: "https://courier.auraajenticai.cloud/simulator", freq: "weekly", prio: "0.8" },
+        { loc: "https://courier.auraajenticai.cloud/llms.txt", freq: "weekly", prio: "0.7" },
+        { loc: "https://courier.auraajenticai.cloud/privacy", freq: "monthly", prio: "0.4" },
+        { loc: "https://courier.auraajenticai.cloud/terms", freq: "monthly", prio: "0.4" },
+    ];
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+        urls
+            .map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.prio}</priority>\n  </url>`)
+            .join("\n") +
+        `\n</urlset>\n`;
+    res.type("application/xml; charset=utf-8").set("Cache-Control", "public, max-age=3600").send(xml);
+});
+app.get("/llms.txt", (_req, res) => {
+    res
+        .type("text/plain; charset=utf-8")
+        .set("Cache-Control", "public, max-age=3600")
+        .send([
+        `# Aura Courier MCP v${APP_VERSION}`,
+        "",
+        "> Bangladesh's unified multi-courier Model Context Protocol (MCP) server and logistics hub by Aura Ajentic Technologies Ltd. (Official Google Cloud Partner).",
+        "",
+        "- Website: https://courier.auraajenticai.cloud/",
+        "- MCP Streamable-HTTP Endpoint: https://courier.auraajenticai.cloud/mcp",
+        "- Setup Guide: https://courier.auraajenticai.cloud/guide",
+        "- Fraud & Dispatch Simulator: https://courier.auraajenticai.cloud/simulator",
+        "- npm Package: https://www.npmjs.com/package/aura-courier-mcp",
+        "- GitHub: https://github.com/auraajenticai/aura-courier-mcp",
+        "- Parent Platform: https://auraajenticai.cloud/",
+        "",
+        "## Supported Couriers",
+        "- Steadfast Courier (portal.packzy.com)",
+        "- Pathao Express (api-hermes.pathao.com)",
+        "- RedX Delivery (openapi.redx.com.bd)",
+        "- Paperfly Go (api.paperfly.com.bd)",
+        "- Google Maps Platform (Geocoding + Routes API)",
+        "",
+        "## 9 Production MCP Tools",
+        "1. list_couriers — Active carriers & config status",
+        "2. create_parcel — Cascading or targeted parcel booking",
+        "3. track_parcel — Unified consignment tracking",
+        "4. get_balance — Merchant COD balance & payouts",
+        "5. check_fraud_risk — Authentic multi-carrier delivery/cancel risk score (zero mock data)",
+        "6. validate_and_geocode_address — Rooftop geocoding & sublocality parsing",
+        "7. calculate_delivery_zone_and_fee — Dhaka/Sub-Dhaka/Outside Dhaka tariff quote",
+        "8. compare_courier_rates — Cost & SLA comparison across carriers",
+        "9. resolve_ndr_issue — Automated WhatsApp recovery & carrier dispute text",
+        "",
+    ].join("\n"));
+});
+app.get(`/${COURIER_INDEXNOW_KEY}.txt`, (_req, res) => {
+    res.type("text/plain; charset=utf-8").set("Cache-Control", "public, max-age=86400").send(COURIER_INDEXNOW_KEY);
+});
 app.get("/health.html", (_req, res) => {
     res.sendFile(HEALTH_HTML, (err) => {
         if (err && !res.headersSent)
@@ -918,6 +1003,9 @@ app.get("/terms", (_req, res) => {
             res.redirect("/");
         }
     });
+});
+app.get("/fraud-checker", (_req, res) => {
+    res.redirect(301, "https://auraajenticai.cloud/bd-courier-fraud-checker");
 });
 app.get("/guide", (_req, res) => {
     res.sendFile(GUIDE_HTML, (err) => {
