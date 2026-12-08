@@ -561,6 +561,37 @@ export class FraudRiskEngine {
         rec = `🇧🇩 মারাত্মক ঝুঁকির ক্রেতা! পূর্ববর্তী অর্ডারের ${cancelRateStr} রিটার্ন করেছেন (${cancelled}/${total}টি রিটার্ন)। অগ্রিম পেমেন্ট ছাড়া পার্সেল পাঠাবেন না। | 🇬🇧 Critical return risk! Buyer returned ${cancelRateStr} of past orders (${cancelled}/${total} returned)${ratingNote}. Require advance payment before dispatch.`;
       }
 
+      // v2.7.6 safety escalations (only ever RAISE risk, never lower it):
+      // (a) the carrier's own rating says fraud/risky -> trust the carrier over the raw ratio;
+      // (b) placeholder numbers (01700000000, 01811111111...) are shared by thousands of fake orders;
+      // (c) a very high volume means a shop/shared number, not one verifiable buyer.
+      const baseLevel = riskLevel;
+      const RANK = { LOW: 0, MEDIUM: 1, HIGH: 2, CRITICAL: 3 } as const;
+      const raiseTo = (lvl: keyof typeof RANK) => { if (RANK[lvl] > RANK[riskLevel]) riskLevel = lvl; };
+      const ratingKey = String(customerRating || "").toLowerCase();
+      const isPlaceholder = /(\d)\1{6,}$/.test(cleanPhone.slice(3));
+      const warnings: string[] = [];
+      if (ratingKey.includes("fraud")) {
+        raiseTo("HIGH");
+        warnings.push(`🇧🇩 কুরিয়ার নিজেই এই নম্বরকে "ফ্রড কাস্টমার" হিসেবে চিহ্নিত করেছে — অগ্রিম ডেলিভারি চার্জ ছাড়া পাঠাবেন না। | 🇬🇧 The carrier itself rates this number "${customerRating}" — collect advance delivery charge before dispatch.`);
+      } else if (ratingKey.includes("risky")) {
+        raiseTo("MEDIUM");
+        warnings.push(`🇧🇩 কুরিয়ারের রেটিং ঝুঁকিপূর্ণ — ফোনে অর্ডার কনফার্ম করুন। | 🇬🇧 Carrier rating "${customerRating}" — confirm the order by phone.`);
+      }
+      if (isPlaceholder) {
+        raiseTo("HIGH");
+        warnings.push(`🇧🇩 এটি ডামি/প্লেসহোল্ডার নম্বরের মতো (একই সংখ্যা বারবার) — আসল নম্বর নিন। | 🇬🇧 Looks like a placeholder number (repeated digits) shared across many fake orders — ask for the real number.`);
+      } else if (total > 1000) {
+        raiseTo("MEDIUM");
+        warnings.push(`🇧🇩 এই নম্বরে ${total}টি পার্সেল — সম্ভবত দোকান/শেয়ার্ড নম্বর। ফোনে কনফার্ম করুন। | 🇬🇧 ${total} parcels on one number — likely a shop/shared number, not a single buyer. Confirm by phone.`);
+      }
+      if (warnings.length) {
+        // never keep the "safe for immediate COD" wording once a warning fired
+        rec = baseLevel === "LOW"
+          ? `${warnings.join(" ")} (${delivered}/${total} delivered, ${successRateStr})${ratingNote}`
+          : `${warnings.join(" ")} ${rec}`;
+      }
+
       return {
         phone: cleanPhone,
         risk_level: riskLevel,
