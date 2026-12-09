@@ -304,6 +304,42 @@ export class FraudRiskEngine {
         if (steadfastAdapter && steadfastAdapter.isConfigured()) {
           try {
             const sfData = await steadfastAdapter.fraudCheck(cleanPhone);
+            if (sfData && sfData.source === "score") {
+              // Steadfast now gives ratios + a volume band, not counts. The band's lower bound
+              // ("10+" -> 10) is the parcel count we can stand behind; delivered/cancelled are that
+              // count times Steadfast's own ratios (rounded) and the note says so.
+              const vol = parseInt(String(sfData.volume_range ?? "").replace(/[^0-9]/g, ""), 10);
+              const dr = Number(sfData.delivery_ratio);
+              const cr = Number(sfData.cancellation_ratio);
+              if (!Number.isFinite(vol) || vol <= 0 || !Number.isFinite(dr)) {
+                return {
+                  courier: "steadfast",
+                  courier_name: "Steadfast Courier",
+                  status: "LIVE",
+                  total_parcels: 0,
+                  total_delivered: 0,
+                  total_cancelled: 0,
+                  success_rate: null,
+                  note: "No prior Steadfast record (score API)",
+                };
+              }
+              const estDelivered = Math.round((vol * dr) / 100);
+              const estCancelled = Number.isFinite(cr) ? Math.round((vol * cr) / 100) : Math.max(0, vol - estDelivered);
+              const reports = Number(sfData.total_reports || 0);
+              return {
+                courier: "steadfast",
+                courier_name: "Steadfast Courier",
+                status: "LIVE",
+                total_parcels: vol,
+                total_delivered: estDelivered,
+                total_cancelled: estCancelled,
+                success_rate: Math.round(dr),
+                note:
+                  `Steadfast score API: delivered ${dr}%, cancelled ${Number.isFinite(cr) ? cr : "?"}%, volume ${sfData.volume_range}` +
+                  (reports > 0 ? `, ${reports} merchant fraud report(s)` : "") +
+                  " — counts estimated from the volume band",
+              };
+            }
             const sfTotal = Number(sfData?.total_parcels ?? sfData?.data?.total_parcels ?? 0);
             const sfDelivered = Number(sfData?.total_delivered ?? sfData?.data?.total_delivered ?? 0);
             const sfCancelled = Number(sfData?.total_cancelled ?? sfData?.data?.total_cancelled ?? 0);

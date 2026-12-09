@@ -169,8 +169,23 @@ export class SteadfastAdapter implements CourierAdapter {
       });
     }
     const cleanPhone = phone.replace(/\D/g, "");
-    const response = await withGetRetry(() => this.client.get(`/fraud_check/${encodeURIComponent(cleanPhone)}`));
-    return response.data;
+    // Since 2026-09-27 Steadfast's GET /fraud_check/{phone} returns 0 for every count (its own
+    // "notice" field says so) and points to GET /fraud_check/score/{phone}, which returns
+    // delivery_ratio / cancellation_ratio (percent), volume_range ("6", "10+", "25+") and
+    // total_reports. Verified live 2026-12-10. Use the score endpoint; counts are not available.
+    const response = await withGetRetry(() => this.client.get(`/fraud_check/score/${encodeURIComponent(cleanPhone)}`));
+    const d = response.data || {};
+    return {
+      source: "score",
+      delivery_ratio: d.delivery_ratio ?? null,
+      cancellation_ratio: d.cancellation_ratio ?? d.return_ratio ?? null,
+      volume_range: d.volume_range ?? null,
+      volume_band: d.volume_band ?? null,
+      total_reports: Number(d.total_reports || 0),
+      doubtful_reports: d.doubtful_reports === true,
+      fraud_categories: Array.isArray(d.fraud_categories) ? d.fraud_categories : [],
+      raw: d,
+    };
   }
 
   /**
