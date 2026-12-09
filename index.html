@@ -872,7 +872,7 @@
       .endpoint-top { flex-wrap: wrap; gap: 6px; }
     }
     @media (max-width: 360px) {
-      .mobile-dock { padding: 0 2px; }
+      nav.mobile-dock { padding: 0 2px; }
       .mobile-dock .dock-item { flex: 1 1 0; min-width: 0; font-size: 10px; }
     }
 
@@ -2032,7 +2032,7 @@
         </div>
 
         <!-- File Path Hint -->
-        <div id="agent-path-hint" style="font-size:12px; font-family:var(--font-mono); color:var(--cyan); margin-bottom:12px; background:rgba(6,182,212,0.08); padding:8px 12px; border-radius:8px; border:1px solid rgba(6,182,212,0.2);">
+        <div id="agent-path-hint" style="overflow-wrap:anywhere; word-break:break-all; font-size:12px; font-family:var(--font-mono); color:var(--cyan); margin-bottom:12px; background:rgba(6,182,212,0.08); padding:8px 12px; border-radius:8px; border:1px solid rgba(6,182,212,0.2);">
           Path: %USERPROFILE%\.gemini\antigravity\mcp\aura-courier\server.json
         </div>
 
