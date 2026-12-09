@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Paperfly API Integration — Paperfly Courier API + MCP (বাংলা গাইড) | Aura Courier</title>
+  <meta name="description" content="Paperfly API ইন্টিগ্রেশন সহজ করে: কোড না লিখেই Paperfly-এ পার্সেল বুকিং, ট্র্যাকিং, বাতিল আর ব্যালেন্স, Claude/ChatGPT বা যেকোনো AI agent থেকে। বাংলাদেশের প্রথম কুরিয়ার MCP, এক সংযোগে Steadfast, Pathao, RedX, Paperfly।" />
+  <meta name="keywords" content="paperfly api, paperfly api documentation, paperfly api tracking, paperfly courier api, paperfly mcp" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://courier.auraajenticai.cloud/paperfly-api" />
+  <link rel="alternate" hreflang="bn-BD" href="https://courier.auraajenticai.cloud/paperfly-api" />
+  <link rel="alternate" hreflang="x-default" href="https://courier.auraajenticai.cloud/paperfly-api" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aura Courier" />
+  <meta property="og:title" content="Paperfly API Integration — বাংলাদেশের প্রথম কুরিয়ার MCP" />
+  <meta property="og:description" content="Paperfly API ইন্টিগ্রেশন সহজ করে: কোড না লিখেই Paperfly-এ পার্সেল বুকিং, ট্র্যাকিং, বাতিল আর ব্যালেন্স, Claude/ChatGPT বা যেকোনো AI agent থেকে। বাংলাদেশের প্রথম কুরিয়ার MCP, এক সংযোগে Steadfast, Pathao, RedX, Paperfly।" />
+  <meta property="og:url" content="https://courier.auraajenticai.cloud/paperfly-api" />
+  <meta property="og:image" content="https://courier.auraajenticai.cloud/assets/courier-logo.png" />
+  <meta property="og:locale" content="bn_BD" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#060913" />
+  <link rel="icon" type="image/jpeg" href="/assets/courier-logo.jpg" />
+  <link rel="apple-touch-icon" href="/assets/courier-logo.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Paperfly API Integration — Paperfly Courier API + MCP",
+      "inLanguage": "bn-BD",
+      "url": "https://courier.auraajenticai.cloud/paperfly-api",
+      "about": "Paperfly Courier",
+      "keywords": "paperfly api, paperfly api documentation, paperfly api tracking, paperfly courier api, paperfly mcp",
+      "author": {
+        "@type": "Organization",
+        "name": "Aura Ajentic AI",
+        "url": "https://auraajenticai.cloud/"
+      },
+      "dateModified": "2026-12-09"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Aura Courier MCP",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "url": "https://courier.auraajenticai.cloud/",
+      "description": "Bangladesh's first courier MCP server (first published 20 July 2026). Book, track and cancel parcels on Steadfast, Pathao, RedX and Paperfly from any AI agent.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "BDT",
+        "description": "Free trial"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Aura Courier",
+          "item": "https://courier.auraajenticai.cloud/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Paperfly API",
+          "item": "https://courier.auraajenticai.cloud/paperfly-api"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Paperfly API কীভাবে ইন্টিগ্রেট করব?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Paperfly থেকে পাওয়া paperflykey, মার্চেন্ট ইউজারনেম/পাসওয়ার্ড আর স্টোরের নাম নিন। তারপর Aura Courier MCP-তে (https://courier.auraajenticai.cloud/mcp) হেডার হিসেবে দিন: x-paperfly-api-key, x-paperfly-username, x-paperfly-password, x-paperfly-store-name। আলাদা করে Paperfly-এর API কোড লিখতে হয় না।"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Paperfly API দিয়ে পার্সেল ট্র্যাক করা যায়?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "হ্যাঁ। track_parcel টুলে ট্র্যাকিং কোড দিলে Paperfly-এর আসল স্ট্যাটাস আসে। কাস্টমারকে দেওয়ার জন্য নিজস্ব ট্র্যাকিং লিংকও আছে: https://courier.auraajenticai.cloud/track/<code>।"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "একই সাথে অন্য কুরিয়ারও চালানো যায়?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "যায়। একই MCP সংযোগে Steadfast, Pathao, RedX আর Paperfly চারটাই চলে। compare_courier_rates দিয়ে চার্জ মিলিয়ে দেখা যায়, আর একটা কুরিয়ার না নিলে অন্যটায় পাঠানো যায়।"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "MCP কী, আর এতে লাভ কী?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "MCP (Model Context Protocol) হলো AI agent-কে আসল টুল ব্যবহার করতে দেওয়ার খোলা নিয়ম। এতে Claude, ChatGPT, Cursor বা নিজের agent কথায় বললেই Paperfly-এ বুকিং, ট্র্যাকিং, ফ্রড চেক করতে পারে।"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "খরচ কত?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ফ্রি ট্রায়াল আছে, আর কুরিয়ার ফ্রড চেক সবার জন্য ফ্রি: https://courier.auraajenticai.cloud/fraud-checker।"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <style>
+    :root {
+      --bg: #060913; --panel: rgba(12, 18, 34, 0.9); --card: #0b1222; --border: rgba(255, 255, 255, 0.09);
+      --text: #e2e8f0; --muted: #a3b1c6; --cyan: #22d3ee; --emerald: #10b981; --amber: #f59e0b; --red: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Hind Siliguri', 'Inter', -apple-system, sans-serif; line-height: 1.65; overflow-x: hidden; }
+    a { color: var(--cyan); }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+    header.top { border-bottom: 1px solid var(--border); background: rgba(6, 9, 19, 0.95); position: sticky; top: 0; z-index: 5; }
+    header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-weight: 700; font-family: 'Inter', sans-serif; }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; }
+    .top-links a { color: var(--muted); text-decoration: none; font-size: 14px; margin-left: 14px; }
+    .top-links a:hover { color: var(--cyan); }
+    .crumbs { font-size: 13px; color: var(--muted); margin: 18px 0 8px; }
+    .crumbs a { color: var(--muted); }
+    h1 { font-size: clamp(26px, 6vw, 38px); line-height: 1.25; color: #fff; font-weight: 700; }
+    h1 small { display: block; font-family: 'Inter', sans-serif; font-size: 0.5em; color: var(--cyan); font-weight: 700; margin-top: 6px; }
+    .lead { color: var(--muted); font-size: 16px; margin: 12px 0 20px; }
+    .checker { background: var(--panel); border: 1px solid rgba(34, 211, 238, 0.35); border-radius: 16px; padding: 20px; margin-bottom: 28px; }
+    .checker label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row input { flex: 1 1 200px; min-width: 0; background: #050810; border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px; color: #fff; font-size: 18px; font-family: 'Inter', sans-serif; letter-spacing: 0.5px; outline: none; }
+    .row input:focus { border-color: var(--cyan); }
+    .row button { flex: 0 0 auto; background: linear-gradient(110deg, #10b981, #06b6d4); color: #04121a; font-weight: 800; border: 0; border-radius: 10px; padding: 13px 20px; font-size: 16px; cursor: pointer; font-family: inherit; }
+    .row button:disabled { opacity: 0.6; cursor: wait; }
+    .note { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+    .result { margin-top: 18px; display: none; }
+    .risk { border-radius: 12px; padding: 14px 16px; border: 1px solid; margin-bottom: 12px; }
+    .risk.LOW { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.4); }
+    .risk.MEDIUM { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.45); }
+    .risk.HIGH { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.45); }
+    .risk-title { font-size: 20px; font-weight: 700; }
+    .risk.LOW .risk-title { color: var(--emerald); } .risk.MEDIUM .risk-title { color: var(--amber); } .risk.HIGH .risk-title { color: var(--red); }
+    .risk p { font-size: 14.5px; margin-top: 6px; color: var(--text); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; }
+    .stat b { display: block; font-size: 20px; color: #fff; font-family: 'Inter', sans-serif; }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .couriers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .cr { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; }
+    .cr b { color: #fff; display: block; }
+    .cr span { color: var(--muted); }
+    .err { color: var(--red); font-size: 14px; margin-top: 12px; display: none; }
+    section.block { margin: 30px 0; }
+    h2 { font-size: 22px; color: #fff; margin-bottom: 10px; font-weight: 700; }
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .step { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .step b { color: var(--cyan); font-family: 'Inter', sans-serif; }
+    .levels li { margin: 0 0 8px 20px; }
+    .levels .l { font-weight: 700; } .levels .l.LOW { color: var(--emerald); } .levels .l.MEDIUM { color: var(--amber); } .levels .l.HIGH { color: var(--red); }
+    details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+    summary { cursor: pointer; color: #fff; font-weight: 600; }
+    details p { margin-top: 8px; color: var(--muted); font-size: 15px; }
+    .first-mcp { background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(34, 211, 238, 0.08)); border: 1px solid rgba(34, 211, 238, 0.3); border-radius: 14px; padding: 18px; }
+    .first-mcp p { color: var(--text); font-size: 15px; }
+    .first-mcp .proof { color: var(--muted); font-size: 13px; margin-top: 8px; }
+    .dev { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .dev a.btn { display: inline-block; margin: 10px 10px 0 0; padding: 9px 14px; border: 1px solid var(--cyan); border-radius: 9px; text-decoration: none; font-size: 14px; font-weight: 600; }
+    footer { border-top: 1px solid var(--border); margin-top: 40px; padding: 22px 0 40px; font-size: 13.5px; color: var(--muted); }
+    footer a { color: var(--muted); margin-right: 14px; }
+    @media (max-width: 620px) {
+      .steps { grid-template-columns: minmax(0, 1fr); }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .top-links a.hide-sm { display: none; }
+      .row button { width: 100%; }
+    }
+    pre { background: #050810; border: 1px solid var(--border); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 13px; color: #cbd5e1; font-family: 'JetBrains Mono', Consolas, monospace; white-space: pre; }
+    ul.caps li { margin: 0 0 8px 20px; }
+    .others a { display: inline-block; margin: 6px 8px 0 0; padding: 7px 12px; border: 1px solid var(--border); border-radius: 9px; text-decoration: none; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/assets/courier-logo.png" alt="Aura Courier logo" width="30" height="30" />Aura Courier</a>
+      <nav class="top-links">
+        <a href="/" class="hide-sm">হোম</a>
+        <a href="/fraud-checker" class="hide-sm">ফ্রড চেক</a>
+        <a href="/guide">গাইড</a>
+        <a href="https://auth.auraajenticai.cloud/register">ফ্রি ট্রায়াল</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="crumbs"><a href="/">Aura Courier</a> › Paperfly API</p>
+    <h1>Paperfly API Integration<small>Paperfly Courier API + MCP · বাংলা গাইড</small></h1>
+    <p class="lead">Paperfly-এর API আলাদা করে কোড না করেই ব্যবহার করুন। Aura Courier MCP-তে আপনার Paperfly কী দিলে Claude, ChatGPT, Cursor বা আপনার নিজের AI agent সরাসরি Paperfly-এ পার্সেল বুক, ট্র্যাক আর বাতিল করতে পারে। একই সংযোগে বাকি তিন কুরিয়ারও চলে।</p>
+
+    <section class="block first-mcp">
+      <h2>বাংলাদেশের প্রথম কুরিয়ার MCP</h2>
+      <p>Aura Courier MCP বাংলাদেশের প্রথম কুরিয়ার MCP সার্ভার (প্রথম প্রকাশ GitHub-এ ২০ জুলাই ২০২৬)। আর এখন পর্যন্ত একমাত্র চালু, হোস্ট করা MCP, যেটা দিয়ে Steadfast, Pathao, RedX আর Paperfly চারটাতেই পার্সেল বুকিং, ট্র্যাকিং আর বাতিল করা যায়।</p>
+      <p class="proof">যাচাই: ৯ ডিসেম্বর ২০২৬ পর্যন্ত npm, GitHub, Glama আর অফিসিয়াল MCP Registry খুঁজে এর আগের কোনো চালু বাংলাদেশি কুরিয়ার MCP পাওয়া যায়নি; চারটা কুরিয়ারে বুকিং করে এমন অন্য কোনো হোস্টেড MCP-ও পাওয়া যায়নি। (Bangladesh's first courier MCP server, first published on GitHub on 20 July 2026.)</p>
+    </section>
+
+    <section class="block">
+      <h2>Paperfly দিয়ে যা যা করা যায়</h2>
+      <ul class="caps">
+        <li>পার্সেল বুকিং (create_parcel)</li>
+        <li>রেফারেন্স নম্বর দিয়ে ট্র্যাকিং (track_parcel)</li>
+        <li>অর্ডার বাতিল (cancel_parcel)</li>
+        <li>মার্চেন্ট ব্যালেন্স (get_balance)</li>
+        <li>স্ট্যাটাস ওয়েবহুক: /webhooks/paperfly</li>
+        <li>কাস্টমারের জন্য নিজস্ব ট্র্যাকিং পেজ: <code>https://courier.auraajenticai.cloud/track/&lt;code&gt;</code></li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2>কীভাবে সংযোগ দেবেন (৩ ধাপ)</h2>
+      <div class="steps">
+        <div class="step"><b>১.</b> Paperfly থেকে পাওয়া paperflykey, মার্চেন্ট ইউজারনেম/পাসওয়ার্ড আর স্টোরের নাম সংগ্রহ করুন।</div>
+        <div class="step"><b>২.</b> নিচের কনফিগ আপনার AI agent-এ (Claude Desktop, Cursor, n8n ইত্যাদি) বসান।</div>
+        <div class="step"><b>৩.</b> agent-কে বলুন: "এই অর্ডারটা Paperfly-এ বুক করো"। ব্যস।</div>
+      </div>
+      <pre>{
+  &quot;mcpServers&quot;: {
+    &quot;aura-courier&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;https://courier.auraajenticai.cloud/mcp&quot;,
+      &quot;headers&quot;: {
+        &quot;x-paperfly-api-key&quot;: &quot;&lt;আপনার মান&gt;&quot;,
+        &quot;x-paperfly-username&quot;: &quot;&lt;আপনার মান&gt;&quot;,
+        &quot;x-paperfly-password&quot;: &quot;&lt;আপনার মান&gt;&quot;,
+        &quot;x-paperfly-store-name&quot;: &quot;&lt;আপনার মান&gt;&quot;
+      }
+    }
+  }
+}</pre>
+      <p class="note">কী শুধু হেডারে যায়, আমাদের পেজে বা লগে দেখানো হয় না। ধাপে ধাপে ছবি সহ: <a href="/guide">সেটআপ গাইড</a> · টুলগুলো হাতে চালিয়ে দেখুন: <a href="/mcp">MCP Explorer</a></p>
+    </section>
+
+    <section class="block">
+      <h2>প্রশ্ন ও উত্তর</h2>
+      <details><summary>Paperfly API কীভাবে ইন্টিগ্রেট করব?</summary><p>Paperfly থেকে পাওয়া paperflykey, মার্চেন্ট ইউজারনেম/পাসওয়ার্ড আর স্টোরের নাম নিন। তারপর Aura Courier MCP-তে (https://courier.auraajenticai.cloud/mcp) হেডার হিসেবে দিন: x-paperfly-api-key, x-paperfly-username, x-paperfly-password, x-paperfly-store-name। আলাদা করে Paperfly-এর API কোড লিখতে হয় না।</p></details>
+      <details><summary>Paperfly API দিয়ে পার্সেল ট্র্যাক করা যায়?</summary><p>হ্যাঁ। track_parcel টুলে ট্র্যাকিং কোড দিলে Paperfly-এর আসল স্ট্যাটাস আসে। কাস্টমারকে দেওয়ার জন্য নিজস্ব ট্র্যাকিং লিংকও আছে: https://courier.auraajenticai.cloud/track/&lt;code&gt;।</p></details>
+      <details><summary>একই সাথে অন্য কুরিয়ারও চালানো যায়?</summary><p>যায়। একই MCP সংযোগে Steadfast, Pathao, RedX আর Paperfly চারটাই চলে। compare_courier_rates দিয়ে চার্জ মিলিয়ে দেখা যায়, আর একটা কুরিয়ার না নিলে অন্যটায় পাঠানো যায়।</p></details>
+      <details><summary>MCP কী, আর এতে লাভ কী?</summary><p>MCP (Model Context Protocol) হলো AI agent-কে আসল টুল ব্যবহার করতে দেওয়ার খোলা নিয়ম। এতে Claude, ChatGPT, Cursor বা নিজের agent কথায় বললেই Paperfly-এ বুকিং, ট্র্যাকিং, ফ্রড চেক করতে পারে।</p></details>
+      <details><summary>খরচ কত?</summary><p>ফ্রি ট্রায়াল আছে, আর কুরিয়ার ফ্রড চেক সবার জন্য ফ্রি: https://courier.auraajenticai.cloud/fraud-checker।</p></details>
+    </section>
+
+    <section class="block">
+      <h2>অন্য কুরিয়ার</h2>
+      <div class="others"><a href="/steadfast-api">Steadfast API</a><a href="/pathao-api">Pathao API</a><a href="/redx-api">RedX API</a><a href="/fraud-checker">কুরিয়ার ফ্রড চেক</a></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p style="margin-bottom:10px;">© Aura Ajentic Technologies · Paperfly API Integration</p>
+      <a href="/">হোম</a><a href="/fraud-checker">ফ্রড চেক</a><a href="/guide">গাইড</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+    </div>
+  </footer>
+</body>
+</html>
