@@ -111,7 +111,13 @@ export function keysFromRequest(req) {
     const isPublicFraudCheck = req.auraAuth?.tenantId === "public_ro" &&
         req.body?.method === "tools/call" &&
         req.body?.params?.name === "check_fraud_risk";
-    const allowMasterEnvFallback = (req.auraAuth?.tenantId === "master" || isPublicFraudCheck) && !isByokRequest;
+    // A master-token check_fraud_risk is read-only: a shop's own key for one courier (e.g. its
+    // Steadfast key) fills that courier, and the platform's env credentials still cover the others.
+    // Booking / cancelling with BYOK headers keeps the strict no-master-fallback rule.
+    const isMasterFraudCheck = req.auraAuth?.tenantId === "master" &&
+        req.body?.method === "tools/call" &&
+        req.body?.params?.name === "check_fraud_risk";
+    const allowMasterEnvFallback = ((req.auraAuth?.tenantId === "master" || isPublicFraudCheck) && !isByokRequest) || isMasterFraudCheck;
     const pick = (header, envVar, allowNonMasterEnv = false) => {
         const hv = h[header];
         const v = Array.isArray(hv) ? hv[0] : hv;
