@@ -69,7 +69,7 @@ function initCourierCanvas(canvasId = 'hubmap') {
 
   function build() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
+    W = document.documentElement.clientWidth || window.innerWidth; // clientWidth: never lock in an over-wide layout viewport
     H = window.innerHeight;
     cv.width = W * DPR;
     cv.height = H * DPR;

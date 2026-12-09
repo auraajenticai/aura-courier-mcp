@@ -854,6 +854,28 @@
       box-shadow: 0 0 14px rgba(6, 182, 212, 0.6);
     }
 
+    /* ===== Mobile overflow fix (2026-12-09): grid columns may shrink below their content width ===== */
+    .sandbox-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .sb-card, .tool-card { min-width: 0; }
+    @media (max-width: 960px) {
+      .sandbox-grid { grid-template-columns: minmax(0, 1fr); }
+      .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .sandbox-section { padding: 18px 14px; }
+      .sb-card { padding: 16px; }
+      .sandbox-top { flex-wrap: wrap; gap: 10px; }
+      .tools-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 420px) {
+      .fraud-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .endpoint-top { flex-wrap: wrap; gap: 6px; }
+    }
+    @media (max-width: 360px) {
+      .mobile-dock { padding: 0 2px; }
+      .mobile-dock .dock-item { flex: 1 1 0; min-width: 0; font-size: 10px; }
+    }
+
     /* ===== Mobile App Bottom Dock ===== */
     .mobile-dock {
       display: none;
@@ -1529,7 +1551,7 @@
               <span>4-Courier Comparison (Selected Weight & Destination)</span>
               <span style="color:var(--text-dim);">COD Fee: 1%</span>
             </div>
-            <div id="courier-rate-grid" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
+            <div id="courier-rate-grid" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
               <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25); border-radius:8px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center;">
                 <div>
                   <div style="font-size:12px; font-weight:700; color:var(--emerald);">Steadfast</div>
@@ -1601,7 +1623,7 @@
               <span>Carrier Delivery Performance Metrics</span>
               <span id="fraud-status-pill" style="color:var(--emerald);">Verified Customer</span>
             </div>
-            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; text-align:center;">
+            <div class="fraud-metrics-grid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; text-align:center;">
               <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:8px; padding:8px 4px;">
                 <div style="font-size:10px; color:var(--text-dim);">Total Parcels</div>
                 <div id="fraud-total-parcels" style="font-size:15px; font-weight:800; color:#fff; font-family:var(--font-mono);">48</div>
@@ -2055,7 +2077,7 @@
         <p class="section-subtitle">ব্যবসায়িক নিরাপত্তা, শূন্য-স্টোরেজ পলিসি ও মার্চেন্ট-আইসোলেটেড ওয়েবহুক আর্কিটেকচার।</p>
       </div>
 
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:20px;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap:20px;">
         <!-- Card 1: Multi-Tenant Webhooks -->
         <div style="background:var(--bg-panel); border:1px solid var(--border); border-radius:16px; padding:24px;">
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
