@@ -84,6 +84,7 @@ const HEALTH_HTML = path.join(APP_DIR, "health.html");
 const MCP_EXPLORER_HTML = path.join(APP_DIR, "mcp_explorer.html");
 const GUIDE_HTML = path.join(APP_DIR, "guide.html");
 const SIMULATOR_HTML = path.join(APP_DIR, "simulator.html");
+const FRAUD_CHECKER_HTML = path.join(APP_DIR, "fraud-checker.html");
 const ASSETS_DIR = path.join(APP_DIR, "assets");
 const CONFIGS_DIR = path.join(APP_DIR, "configs");
 
@@ -1110,9 +1111,10 @@ app.get("/robots.txt", (_req, res) => {
 });
 
 app.get("/sitemap.xml", (_req, res) => {
-  const lastmod = "2026-12-06";
+  const lastmod = "2026-12-09";
   const urls = [
     { loc: "https://courier.auraajenticai.cloud/", freq: "daily", prio: "1.0" },
+    { loc: "https://courier.auraajenticai.cloud/fraud-checker", freq: "weekly", prio: "1.0" },
     { loc: "https://courier.auraajenticai.cloud/guide", freq: "weekly", prio: "0.9" },
     { loc: "https://courier.auraajenticai.cloud/simulator", freq: "weekly", prio: "0.8" },
     { loc: "https://courier.auraajenticai.cloud/llms.txt", freq: "weekly", prio: "0.7" },
@@ -1144,6 +1146,7 @@ app.get("/llms.txt", (_req, res) => {
         "- Website: https://courier.auraajenticai.cloud/",
         "- MCP Streamable-HTTP Endpoint: https://courier.auraajenticai.cloud/mcp",
         "- Setup Guide: https://courier.auraajenticai.cloud/guide",
+        "- Free BD Courier Fraud Checker (web tool, no login): https://courier.auraajenticai.cloud/fraud-checker",
         "- Fraud & Dispatch Simulator: https://courier.auraajenticai.cloud/simulator",
         "- npm Package: https://www.npmjs.com/package/aura-courier-mcp",
         "- GitHub: https://github.com/auraajenticai/aura-courier-mcp",
@@ -1197,8 +1200,15 @@ app.get("/terms", (_req, res) => {
   });
 });
 
+// Dedicated, indexable fraud-checker landing page (was a 301 loop: here -> main site -> back to "/").
 app.get("/fraud-checker", (_req, res) => {
-  res.redirect(301, "https://auraajenticai.cloud/bd-courier-fraud-checker");
+  res.set("Cache-Control", "public, max-age=600");
+  res.sendFile(FRAUD_CHECKER_HTML, (err) => {
+    if (err && !res.headersSent) res.redirect("/");
+  });
+});
+app.get(["/fraud-check", "/bd-courier-fraud-checker", "/courier-fraud-checker"], (_req, res) => {
+  res.redirect(301, "/fraud-checker");
 });
 
 app.get("/guide", (_req, res) => {

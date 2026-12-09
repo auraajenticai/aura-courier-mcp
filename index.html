@@ -1347,7 +1347,7 @@
         </p>
 
         <div class="hero-cta-row">
-          <a href="https://auraajenticai.cloud/bd-courier-fraud-checker" class="btn btn-primary" style="background:linear-gradient(110deg,#10b981,#06b6d4)">
+          <a href="/fraud-checker" class="btn btn-primary" style="background:linear-gradient(110deg,#10b981,#06b6d4)">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span>Free BD Fraud Check →</span>
           </a>
@@ -1497,6 +1497,66 @@
       </div>
 
       <div class="sandbox-grid">
+        <!-- Widget 2: Fraud Risk Analyzer -->
+        <div class="sb-card">
+          <div class="sb-card-title">
+    <div class="sb-card-badge purple">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <polyline points="9 12 11 14 15 10"/>
+      </svg>
+    </div>
+    <span data-i18n="fraud_heading">Fraud Risk Analyzer</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" data-i18n="lbl_phone">Customer Phone Number / ফোন নম্বর:</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="fraud-phone" class="form-input" value="01712345678" placeholder="01XXXXXXXXX" />
+              <button class="btn btn-primary" style="padding:10px 18px; font-size:13px; flex-shrink:0;" onclick="runFraudCheck()" data-i18n="btn_check_risk">Check Risk →</button>
+            </div>
+          </div>
+
+          <div id="fraud-result-box" class="sb-result-box" style="margin-top:16px;">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span id="fraud-badge-text" style="font-size:16px; font-weight:800; color:var(--emerald);">✔ LOW RISK (6.2%)</span>
+              </div>
+              <div id="fraud-desc-text" class="sb-result-meta" style="margin-top:4px;" data-i18n="fraud_desc_safe">93.8% Historic Delivery Success · Safe for COD Dispatch</div>
+            </div>
+            <div style="text-align:right">
+              <span id="fraud-operator-badge" style="font-size:12px; color:var(--cyan); font-weight:700; font-family:var(--font-mono);">Grameenphone (017)</span>
+              <div style="font-size:11px; color:var(--text-dim);">Carrier DB Live Scan</div>
+            </div>
+          </div>
+
+          <!-- Parcel Delivery Metrics Breakdown -->
+          <div id="fraud-metrics-panel" style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:10px;">
+            <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--cyan); margin-bottom:8px; display:flex; justify-content:space-between;">
+              <span>Carrier Delivery Performance Metrics</span>
+              <span id="fraud-status-pill" style="color:var(--emerald);">Verified Customer</span>
+            </div>
+            <div class="fraud-metrics-grid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; text-align:center;">
+              <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:8px; padding:8px 4px;">
+                <div style="font-size:10px; color:var(--text-dim);">Total Parcels</div>
+                <div id="fraud-total-parcels" style="font-size:15px; font-weight:800; color:#fff; font-family:var(--font-mono);">48</div>
+              </div>
+              <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25); border-radius:8px; padding:8px 4px;">
+                <div style="font-size:10px; color:var(--emerald);">Delivered</div>
+                <div id="fraud-delivered-parcels" style="font-size:15px; font-weight:800; color:var(--emerald); font-family:var(--font-mono);">45</div>
+              </div>
+              <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:8px; padding:8px 4px;">
+                <div style="font-size:10px; color:#fca5a5;">Returned</div>
+                <div id="fraud-returned-parcels" style="font-size:15px; font-weight:800; color:#fca5a5; font-family:var(--font-mono);">3</div>
+              </div>
+              <div style="background:rgba(6,182,212,0.08); border:1px solid rgba(6,182,212,0.25); border-radius:8px; padding:8px 4px;">
+                <div style="font-size:10px; color:var(--cyan);">Success Rate</div>
+                <div id="fraud-success-rate" style="font-size:15px; font-weight:800; color:var(--cyan); font-family:var(--font-mono);">93.8%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Widget 1: Delivery Zone & Fee Calculator -->
         <div class="sb-card">
           <div class="sb-card-title">
@@ -1583,66 +1643,6 @@
                   <div style="font-size:10px; color:var(--text-dim);">Union Express</div>
                 </div>
                 <div id="rate-paperfly" style="font-size:14px; font-weight:800; color:#fff; font-family:var(--font-mono);">৳ 80</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Widget 2: Fraud Risk Analyzer -->
-        <div class="sb-card">
-          <div class="sb-card-title">
-    <div class="sb-card-badge purple">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-        <polyline points="9 12 11 14 15 10"/>
-      </svg>
-    </div>
-    <span data-i18n="fraud_heading">Fraud Risk Analyzer</span>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" data-i18n="lbl_phone">Customer Phone Number / ফোন নম্বর:</label>
-            <div style="display:flex; gap:8px;">
-              <input type="text" id="fraud-phone" class="form-input" value="01712345678" placeholder="01XXXXXXXXX" />
-              <button class="btn btn-primary" style="padding:10px 18px; font-size:13px; flex-shrink:0;" onclick="runFraudCheck()" data-i18n="btn_check_risk">Check Risk →</button>
-            </div>
-          </div>
-
-          <div id="fraud-result-box" class="sb-result-box" style="margin-top:16px;">
-            <div>
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span id="fraud-badge-text" style="font-size:16px; font-weight:800; color:var(--emerald);">✔ LOW RISK (6.2%)</span>
-              </div>
-              <div id="fraud-desc-text" class="sb-result-meta" style="margin-top:4px;" data-i18n="fraud_desc_safe">93.8% Historic Delivery Success · Safe for COD Dispatch</div>
-            </div>
-            <div style="text-align:right">
-              <span id="fraud-operator-badge" style="font-size:12px; color:var(--cyan); font-weight:700; font-family:var(--font-mono);">Grameenphone (017)</span>
-              <div style="font-size:11px; color:var(--text-dim);">Carrier DB Live Scan</div>
-            </div>
-          </div>
-
-          <!-- Parcel Delivery Metrics Breakdown -->
-          <div id="fraud-metrics-panel" style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:10px;">
-            <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--cyan); margin-bottom:8px; display:flex; justify-content:space-between;">
-              <span>Carrier Delivery Performance Metrics</span>
-              <span id="fraud-status-pill" style="color:var(--emerald);">Verified Customer</span>
-            </div>
-            <div class="fraud-metrics-grid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; text-align:center;">
-              <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:8px; padding:8px 4px;">
-                <div style="font-size:10px; color:var(--text-dim);">Total Parcels</div>
-                <div id="fraud-total-parcels" style="font-size:15px; font-weight:800; color:#fff; font-family:var(--font-mono);">48</div>
-              </div>
-              <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25); border-radius:8px; padding:8px 4px;">
-                <div style="font-size:10px; color:var(--emerald);">Delivered</div>
-                <div id="fraud-delivered-parcels" style="font-size:15px; font-weight:800; color:var(--emerald); font-family:var(--font-mono);">45</div>
-              </div>
-              <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:8px; padding:8px 4px;">
-                <div style="font-size:10px; color:#fca5a5;">Returned</div>
-                <div id="fraud-returned-parcels" style="font-size:15px; font-weight:800; color:#fca5a5; font-family:var(--font-mono);">3</div>
-              </div>
-              <div style="background:rgba(6,182,212,0.08); border:1px solid rgba(6,182,212,0.25); border-radius:8px; padding:8px 4px;">
-                <div style="font-size:10px; color:var(--cyan);">Success Rate</div>
-                <div id="fraud-success-rate" style="font-size:15px; font-weight:800; color:var(--cyan); font-family:var(--font-mono);">93.8%</div>
               </div>
             </div>
           </div>
@@ -2170,6 +2170,9 @@
           <div class="footer-col">
             <h4 class="footer-col-title">Repositories &amp; Source</h4>
             <ul class="footer-link-list">
+              <li>
+                <a href="/fraud-checker"><span>Free Courier Fraud Checker BD</span></a>
+              </li>
               <li>
                 <a href="https://github.com/auraajenticai/aura-courier-mcp" target="_blank" rel="noopener">
                   <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>

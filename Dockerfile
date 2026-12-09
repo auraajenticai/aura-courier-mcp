@@ -21,7 +21,7 @@ RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean -
 COPY --from=builder /build/dist ./dist
 COPY assets ./assets
 COPY configs ./configs
-COPY README.md index.html guide.html health.html privacy.html terms.html mcp_explorer.html simulator.html ./
+COPY README.md index.html fraud-checker.html guide.html health.html privacy.html terms.html mcp_explorer.html simulator.html ./
 
 RUN chown -R node:node /app
 USER node
