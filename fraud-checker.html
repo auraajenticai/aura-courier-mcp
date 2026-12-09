@@ -39,7 +39,7 @@
         "areaServed": { "@type": "Country", "name": "Bangladesh" },
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BDT" },
-        "description": "Free courier fraud checker for Bangladesh. Enter a customer's mobile number to see their past delivery and return record from Pathao, Steadfast and RedX before sending a COD parcel.",
+        "description": "Free courier fraud checker for Bangladesh, powered by Aura Courier MCP, Bangladesh’s first courier MCP server (first published 20 July 2026). Enter a customer's mobile number to see their past delivery and return record from Pathao, Steadfast and RedX before sending a COD parcel.",
         "publisher": { "@id": "https://auraajenticai.cloud/#org" }
       },
       {
@@ -130,6 +130,9 @@
     details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
     summary { cursor: pointer; color: #fff; font-weight: 600; }
     details p { margin-top: 8px; color: var(--muted); font-size: 15px; }
+    .first-mcp { background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(34, 211, 238, 0.08)); border: 1px solid rgba(34, 211, 238, 0.3); border-radius: 14px; padding: 18px; }
+    .first-mcp p { color: var(--text); font-size: 15px; }
+    .first-mcp .proof { color: var(--muted); font-size: 13px; margin-top: 8px; }
     .dev { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
     .dev a.btn { display: inline-block; margin: 10px 10px 0 0; padding: 9px 14px; border: 1px solid var(--cyan); border-radius: 9px; text-decoration: none; font-size: 14px; font-weight: 600; }
     footer { border-top: 1px solid var(--border); margin-top: 40px; padding: 22px 0 40px; font-size: 13.5px; color: var(--muted); }
@@ -181,6 +184,12 @@
         <div class="couriers" id="couriers"></div>
       </div>
     </div>
+
+    <section class="block first-mcp">
+      <h2>বাংলাদেশের প্রথম কুরিয়ার MCP থেকে এই চেক</h2>
+      <p>এই ফ্রড চেক চলে <a href="/">Aura Courier MCP</a> দিয়ে, যেটা বাংলাদেশের প্রথম কুরিয়ার MCP সার্ভার। MCP (Model Context Protocol) দিয়ে Claude, ChatGPT বা যেকোনো AI agent সরাসরি কুরিয়ারের কাজ করতে পারে: ফ্রড চেক, পার্সেল বুকিং, ট্র্যাকিং। এক সংযোগে Steadfast, Pathao, RedX আর Paperfly।</p>
+      <p class="proof">প্রথম প্রকাশ: GitHub-এ ২০ জুলাই ২০২৬, npm-এ ২ সেপ্টেম্বর ২০২৬। ৯ ডিসেম্বর ২০২৬ পর্যন্ত npm, GitHub, Glama আর অফিসিয়াল MCP Registry খুঁজে এর আগে প্রকাশিত চালু কোনো বাংলাদেশি কুরিয়ার MCP পাওয়া যায়নি। (Bangladesh’s first courier MCP server: first published on GitHub on 20 July 2026.)</p>
+    </section>
 
     <section class="block">
       <h2>কীভাবে কাজ করে</h2>
