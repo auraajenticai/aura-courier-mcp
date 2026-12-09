@@ -117,7 +117,9 @@ export function keysFromRequest(req) {
     const isMasterFraudCheck = req.auraAuth?.tenantId === "master" &&
         req.body?.method === "tools/call" &&
         req.body?.params?.name === "check_fraud_risk";
-    const allowMasterEnvFallback = ((req.auraAuth?.tenantId === "master" || isPublicFraudCheck) && !isByokRequest) || isMasterFraudCheck;
+    // The public read-only fraud check already gets the env creds with no headers; a caller adding its own
+    // key for one courier must not lose the others, so the same fill-in applies there.
+    const allowMasterEnvFallback = ((req.auraAuth?.tenantId === "master" || isPublicFraudCheck) && !isByokRequest) || isMasterFraudCheck || isPublicFraudCheck;
     const pick = (header, envVar, allowNonMasterEnv = false) => {
         const hv = h[header];
         const v = Array.isArray(hv) ? hv[0] : hv;
