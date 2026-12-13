@@ -31,7 +31,7 @@ export const TOOLS = [
             properties: {
                 courier: {
                     type: "string",
-                    enum: ["steadfast", "pathao", "redx", "paperfly", "auto", "auto_fastest", "auto_cheapest"],
+                    enum: ["steadfast", "pathao", "redx", "paperfly", "carrybee", "auto", "auto_fastest", "auto_cheapest"],
                     description: "Target courier or 'auto' for AI smart routing (default: auto)",
                 },
                 invoice: { type: "string", description: "Unique order invoice number (e.g. INV-1002) used as idempotency key" },
@@ -72,7 +72,7 @@ export const TOOLS = [
                 },
                 courier: {
                     type: "string",
-                    enum: ["steadfast", "pathao", "redx", "paperfly"],
+                    enum: ["steadfast", "pathao", "redx", "paperfly", "carrybee"],
                     description: "Optional courier provider name. If omitted, provider is auto-detected from tracking code prefix.",
                 },
             },
@@ -94,7 +94,7 @@ export const TOOLS = [
             properties: {
                 courier: {
                     type: "string",
-                    enum: ["steadfast", "pathao", "redx", "paperfly", "all"],
+                    enum: ["steadfast", "pathao", "redx", "paperfly", "carrybee", "all"],
                     description: "Courier provider to check balance telemetry for ('steadfast', 'pathao', 'redx', 'paperfly', or 'all'; default: 'all')",
                 },
             },
@@ -225,7 +225,7 @@ export const TOOLS = [
         inputSchema: {
             type: "object",
             properties: {
-                courier: { type: "string", enum: ["steadfast", "pathao", "redx", "paperfly"], description: "Courier provider name" },
+                courier: { type: "string", enum: ["steadfast", "pathao", "redx", "paperfly", "carrybee"], description: "Courier provider name" },
                 consignment_id: { type: "string", description: "Consignment ID or tracking code to cancel" },
                 reason: { type: "string", description: "Optional cancellation reason (e.g. 'Customer cancelled', 'Address incorrect')" },
             },

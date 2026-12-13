@@ -14,6 +14,7 @@ export const ALLOWED_CARRIER_HOSTS = {
     pathao: ["api-hermes.pathao.com", "courier-api-sandbox.pathao.com"],
     redx: ["openapi.redx.com.bd", "sandbox.redx.com.bd"],
     paperfly: ["api.paperfly.com.bd"],
+    carrybee: ["developers.carrybee.com", "sandbox.carrybee.com"],
 };
 /**
  * P1-01 Anti-SSRF Guard: Enforce HTTPS-only + strict official carrier hostname allowlist.
@@ -90,6 +91,14 @@ export function loadConfig(src = process.env) {
             storeName: src.PAPERFLY_STORE_NAME || "",
             baseUrl: validateCarrierBaseUrl("paperfly", src.PAPERFLY_BASE_URL, "https://api.paperfly.com.bd"),
             enabled: Boolean(src.PAPERFLY_API_KEY && src.PAPERFLY_USERNAME),
+        },
+        carrybee: {
+            clientId: src.CARRYBEE_CLIENT_ID || "",
+            clientSecret: src.CARRYBEE_CLIENT_SECRET || "",
+            clientContext: src.CARRYBEE_CLIENT_CONTEXT || "",
+            storeId: src.CARRYBEE_STORE_ID || "",
+            baseUrl: validateCarrierBaseUrl("carrybee", src.CARRYBEE_BASE_URL, "https://developers.carrybee.com"),
+            enabled: Boolean(src.CARRYBEE_CLIENT_ID && src.CARRYBEE_CLIENT_SECRET && src.CARRYBEE_CLIENT_CONTEXT),
         },
         googleMaps: {
             apiKey: googleMapsKey,

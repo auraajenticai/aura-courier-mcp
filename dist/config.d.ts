@@ -32,18 +32,26 @@ export interface CourierConfig {
         baseUrl: string;
         enabled: boolean;
     };
+    carrybee: {
+        clientId: string;
+        clientSecret: string;
+        clientContext: string;
+        storeId: string;
+        baseUrl: string;
+        enabled: boolean;
+    };
     googleMaps: {
         apiKey: string;
         enabled: boolean;
     };
 }
 export type EnvSource = Record<string, string | undefined>;
-export declare const ALLOWED_CARRIER_HOSTS: Record<"steadfast" | "pathao" | "redx" | "paperfly", readonly string[]>;
+export declare const ALLOWED_CARRIER_HOSTS: Record<"steadfast" | "pathao" | "redx" | "paperfly" | "carrybee", readonly string[]>;
 /**
  * P1-01 Anti-SSRF Guard: Enforce HTTPS-only + strict official carrier hostname allowlist.
  * Blocks http:, IP literals (IPv4/IPv6), localhost/.internal, credentials-in-URL, and non-standard ports.
  */
-export declare function validateCarrierBaseUrl(provider: "steadfast" | "pathao" | "redx" | "paperfly", candidate: string | undefined, defaultUrl: string): string;
+export declare function validateCarrierBaseUrl(provider: "steadfast" | "pathao" | "redx" | "paperfly" | "carrybee", candidate: string | undefined, defaultUrl: string): string;
 /**
  * Build a CourierConfig from a key/value source.
  * Defaults to process.env (used by the STDIO/npx entrypoint); the HTTP

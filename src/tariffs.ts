@@ -64,7 +64,7 @@ export const ZONE_DEFINITIONS: Record<DeliveryZone, ZoneDefinition> = {
  * Single Source of Truth for Per-Courier Tariff Slabs & Route-Specific Coverage Notes (T4)
  * Cites standard published Bangladesh merchant courier commercial rate cards.
  */
-export const CARRIER_TARIFF_TABLE: Record<SupportedCourier, CarrierTariffRule> = {
+export const CARRIER_TARIFF_TABLE: Record<Exclude<SupportedCourier, "carrybee">, CarrierTariffRule> = {
   steadfast: {
     courier: "steadfast",
     courier_name: "Steadfast Courier",
@@ -179,6 +179,21 @@ export function computeCourierQuote(
   weightKg: number,
   codAmount: number
 ) {
+  if (courier === "carrybee") {
+    // Carrybee publishes no rate card and its API has no price endpoint: report "unknown", never a guess.
+    return {
+      courier,
+      courier_name: "Carrybee",
+      base_delivery_fee: null,
+      weight_surcharge: null,
+      cod_percent: null,
+      cod_charge: null,
+      total_cost: null,
+      sla_hours: null,
+      estimated_hours: "unpublished",
+      coverage_notes: "Carrybee rate card is not published; see the Carrybee merchant panel for charges.",
+    };
+  }
   const rule = CARRIER_TARIFF_TABLE[courier];
   const effectiveWeight = Math.max(0.1, Number(weightKg || 0.5));
   const extraKg = Math.max(0, Math.ceil(effectiveWeight - 1.0));

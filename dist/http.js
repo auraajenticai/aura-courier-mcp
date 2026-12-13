@@ -107,7 +107,8 @@ export function keysFromRequest(req) {
         h["x-steadfast-api-key"] ||
         h["x-pathao-client-id"] ||
         h["x-redx-api-token"] ||
-        h["x-paperfly-api-key"]);
+        h["x-paperfly-api-key"] ||
+        h["x-carrybee-client-id"]);
     const isPublicFraudCheck = req.auraAuth?.tenantId === "public_ro" &&
         req.body?.method === "tools/call" &&
         req.body?.params?.name === "check_fraud_risk";
@@ -161,6 +162,11 @@ export function keysFromRequest(req) {
         PAPERFLY_PASSWORD: pick("x-paperfly-password", "PAPERFLY_PASSWORD"),
         PAPERFLY_STORE_NAME: pick("x-paperfly-store-name", "PAPERFLY_STORE_NAME"),
         PAPERFLY_BASE_URL: pickBaseUrl("paperfly", "x-paperfly-base-url", "PAPERFLY_BASE_URL", "https://api.paperfly.com.bd"),
+        CARRYBEE_CLIENT_ID: pick("x-carrybee-client-id", "CARRYBEE_CLIENT_ID"),
+        CARRYBEE_CLIENT_SECRET: pick("x-carrybee-client-secret", "CARRYBEE_CLIENT_SECRET"),
+        CARRYBEE_CLIENT_CONTEXT: pick("x-carrybee-client-context", "CARRYBEE_CLIENT_CONTEXT"),
+        CARRYBEE_STORE_ID: pick("x-carrybee-store-id", "CARRYBEE_STORE_ID"),
+        CARRYBEE_BASE_URL: pickBaseUrl("carrybee", "x-carrybee-base-url", "CARRYBEE_BASE_URL", "https://developers.carrybee.com"),
         GOOGLE_MAPS_API_KEY: pick("x-google-maps-key", "GOOGLE_MAPS_API_KEY", true),
     };
 }
@@ -217,6 +223,7 @@ app.use((req, res, next) => {
         ["pathao", "x-pathao-base-url", "https://api-hermes.pathao.com"],
         ["redx", "x-redx-base-url", "https://openapi.redx.com.bd/v1.0.0-beta"],
         ["paperfly", "x-paperfly-base-url", "https://api.paperfly.com.bd"],
+        ["carrybee", "x-carrybee-base-url", "https://developers.carrybee.com"],
     ];
     for (const [prov, hdr, def] of checks) {
         const hv = req.headers[hdr];

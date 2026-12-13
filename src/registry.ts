@@ -4,6 +4,7 @@ import { PathaoAdapter } from "./adapters/pathao.js";
 import { FraudRiskEngine } from "./adapters/fraud_engine.js";
 import { RedxAdapter } from "./adapters/redx.js";
 import { PaperflyAdapter } from "./adapters/paperfly.js";
+import { CarrybeeAdapter } from "./adapters/carrybee.js";
 import { GoogleMapsAdapter } from "./adapters/google_maps.js";
 import { loadConfig, CourierConfig } from "./config.js";
 import { McpToolError } from "./envelope.js";
@@ -104,6 +105,8 @@ function isDefinitePreBookingRejection(err: any): boolean {
     return true;
   }
   if (err instanceof McpToolError) {
+    // An adapter that failed before sending any order marks it explicitly (e.g. Carrybee: no pickup store).
+    if (err.extraFields?.pre_booking === true) return true;
     return ["INVALID_INPUT", "UNCONFIGURED", "NO_COVERAGE", "UNAUTHORIZED", "CONSIGNMENT_NOT_FOUND"].includes(err.code);
   }
   const msg = String(err.message || "").toLowerCase();
@@ -154,6 +157,14 @@ export class CourierRegistry {
     );
     this.adapters.set("paperfly", paperfly);
 
+    // Carrybee (official merchant API). Explicit courier only: it is NOT part of the auto-routing cascades,
+    // because Carrybee publishes no rate card the router could compare.
+    const carrybeeCfg = config.carrybee || { clientId: "", clientSecret: "", clientContext: "", storeId: "", baseUrl: "https://developers.carrybee.com", enabled: false };
+    this.adapters.set(
+      "carrybee",
+      new CarrybeeAdapter(carrybeeCfg.clientId, carrybeeCfg.clientSecret, carrybeeCfg.clientContext, carrybeeCfg.storeId, carrybeeCfg.baseUrl)
+    );
+
     this.googleMaps = new GoogleMapsAdapter(config.googleMaps?.apiKey || process.env.GOOGLE_MAPS_API_KEY);
   }
 
@@ -179,7 +190,7 @@ export class CourierRegistry {
     if (!adapter) {
       throw new McpToolError({
         code: "INVALID_INPUT",
-        message: `Courier '${name}' is not supported. Supported couriers: steadfast, pathao, redx, paperfly.`,
+        message: `Courier '${name}' is not supported. Supported couriers: steadfast, pathao, redx, paperfly, carrybee.`,
       });
     }
     return adapter;
@@ -260,9 +271,10 @@ export class CourierRegistry {
     const weightKg = Number(req.item_weight || 0.5);
     const codAmount = Number(req.cod_amount || 0);
     const quote = computeCourierQuote(primaryCourier, zone, weightKg, codAmount);
+    const costText = quote.total_cost === null ? "rate not published" : `estimated ${quote.total_cost} BDT`;
     const routingReason = isAuto
-      ? `Auto-selected '${primaryCourier}' for zone='${zone}' with priority='${priority}' (estimated ${quote.total_cost} BDT).`
-      : `Explicitly targeted '${primaryCourier}' for zone='${zone}' (estimated ${quote.total_cost} BDT).`;
+      ? `Auto-selected '${primaryCourier}' for zone='${zone}' with priority='${priority}' (${costText}).`
+      : `Explicitly targeted '${primaryCourier}' for zone='${zone}' (${costText}).`;
 
     const needsReview = addrStr.split(/[\s,]+/).filter(Boolean).length < 3;
 
@@ -535,7 +547,7 @@ export class CourierRegistry {
     }
 
     const codeUpper = cleanCode.toUpperCase();
-    let order: SupportedCourier[] = ["pathao", "steadfast", "redx", "paperfly"];
+    let order: SupportedCourier[] = ["pathao", "steadfast", "redx", "paperfly", "carrybee"];
 
     if (codeUpper.startsWith("DS") || codeUpper.startsWith("DB") || codeUpper.startsWith("DT")) {
       order = ["pathao", "steadfast", "redx", "paperfly"];
@@ -585,7 +597,7 @@ export class CourierRegistry {
       return await this.getAdapter(target as SupportedCourier).getBalance();
     }
 
-    const names: SupportedCourier[] = ["steadfast", "pathao", "redx", "paperfly"];
+    const names: SupportedCourier[] = ["steadfast", "pathao", "redx", "paperfly", "carrybee"];
     const results: Record<string, BalanceResponse | any> = {};
     let totalBalanceBdt = 0;
 

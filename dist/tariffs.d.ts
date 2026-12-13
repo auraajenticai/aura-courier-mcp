@@ -30,10 +30,21 @@ export declare const ZONE_DEFINITIONS: Record<DeliveryZone, ZoneDefinition>;
  * Single Source of Truth for Per-Courier Tariff Slabs & Route-Specific Coverage Notes (T4)
  * Cites standard published Bangladesh merchant courier commercial rate cards.
  */
-export declare const CARRIER_TARIFF_TABLE: Record<SupportedCourier, CarrierTariffRule>;
+export declare const CARRIER_TARIFF_TABLE: Record<Exclude<SupportedCourier, "carrybee">, CarrierTariffRule>;
 export declare function classifyZoneFromAddressAndDistance(address: string, roadDistanceKm?: number): ZoneDefinition;
 export declare function computeCourierQuote(courier: SupportedCourier, zone: DeliveryZone, weightKg: number, codAmount: number): {
-    courier: SupportedCourier;
+    courier: "carrybee";
+    courier_name: string;
+    base_delivery_fee: any;
+    weight_surcharge: any;
+    cod_percent: any;
+    cod_charge: any;
+    total_cost: any;
+    sla_hours: any;
+    estimated_hours: string;
+    coverage_notes: string;
+} | {
+    courier: "steadfast" | "pathao" | "redx" | "paperfly";
     courier_name: string;
     base_delivery_fee: number;
     weight_surcharge: number;

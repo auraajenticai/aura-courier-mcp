@@ -44,6 +44,14 @@ export interface CourierConfig {
     baseUrl: string;
     enabled: boolean;
   };
+  carrybee: {
+    clientId: string;
+    clientSecret: string;
+    clientContext: string;
+    storeId: string;
+    baseUrl: string;
+    enabled: boolean;
+  };
   googleMaps: {
     apiKey: string;
     enabled: boolean;
@@ -52,11 +60,12 @@ export interface CourierConfig {
 
 export type EnvSource = Record<string, string | undefined>;
 
-export const ALLOWED_CARRIER_HOSTS: Record<"steadfast" | "pathao" | "redx" | "paperfly", readonly string[]> = {
+export const ALLOWED_CARRIER_HOSTS: Record<"steadfast" | "pathao" | "redx" | "paperfly" | "carrybee", readonly string[]> = {
   steadfast: ["portal.packzy.com", "portal.steadfast.com.bd"],
   pathao: ["api-hermes.pathao.com", "courier-api-sandbox.pathao.com"],
   redx: ["openapi.redx.com.bd", "sandbox.redx.com.bd"],
   paperfly: ["api.paperfly.com.bd"],
+  carrybee: ["developers.carrybee.com", "sandbox.carrybee.com"],
 };
 
 /**
@@ -64,7 +73,7 @@ export const ALLOWED_CARRIER_HOSTS: Record<"steadfast" | "pathao" | "redx" | "pa
  * Blocks http:, IP literals (IPv4/IPv6), localhost/.internal, credentials-in-URL, and non-standard ports.
  */
 export function validateCarrierBaseUrl(
-  provider: "steadfast" | "pathao" | "redx" | "paperfly",
+  provider: "steadfast" | "pathao" | "redx" | "paperfly" | "carrybee",
   candidate: string | undefined,
   defaultUrl: string
 ): string {
@@ -142,6 +151,14 @@ export function loadConfig(src: EnvSource = process.env): CourierConfig {
       storeName: src.PAPERFLY_STORE_NAME || "",
       baseUrl: validateCarrierBaseUrl("paperfly", src.PAPERFLY_BASE_URL, "https://api.paperfly.com.bd"),
       enabled: Boolean(src.PAPERFLY_API_KEY && src.PAPERFLY_USERNAME),
+    },
+    carrybee: {
+      clientId: src.CARRYBEE_CLIENT_ID || "",
+      clientSecret: src.CARRYBEE_CLIENT_SECRET || "",
+      clientContext: src.CARRYBEE_CLIENT_CONTEXT || "",
+      storeId: src.CARRYBEE_STORE_ID || "",
+      baseUrl: validateCarrierBaseUrl("carrybee", src.CARRYBEE_BASE_URL, "https://developers.carrybee.com"),
+      enabled: Boolean(src.CARRYBEE_CLIENT_ID && src.CARRYBEE_CLIENT_SECRET && src.CARRYBEE_CLIENT_CONTEXT),
     },
     googleMaps: {
       apiKey: googleMapsKey,

@@ -108,11 +108,15 @@ export function validateByokHeaders(req) {
     const pfKey = headerStr(req, "x-paperfly-api-key");
     const pfUser = headerStr(req, "x-paperfly-username");
     const pfPass = headerStr(req, "x-paperfly-password");
+    const cbId = headerStr(req, "x-carrybee-client-id");
+    const cbSec = headerStr(req, "x-carrybee-client-secret");
+    const cbCtx = headerStr(req, "x-carrybee-client-context");
     const hasSf = Boolean(sfKey || sfSec);
     const hasPathao = Boolean(pId || pSec || pUser || pPass);
     const hasRx = Boolean(rxTok);
     const hasPf = Boolean(pfKey || pfUser || pfPass);
-    const isByok = hasSf || hasPathao || hasRx || hasPf;
+    const hasCb = Boolean(cbId || cbSec || cbCtx);
+    const isByok = hasSf || hasPathao || hasRx || hasPf || hasCb;
     if (!isByok)
         return { isByok: false, valid: true };
     if (hasSf && (sfKey.length < 6 || sfSec.length < 6)) {
@@ -141,6 +145,13 @@ export function validateByokHeaders(req) {
             isByok: true,
             valid: false,
             reason: "Incomplete Paperfly BYOK bundle: x-paperfly-api-key, x-paperfly-username, and x-paperfly-password are all required.",
+        };
+    }
+    if (hasCb && (!cbId || !cbSec || !cbCtx)) {
+        return {
+            isByok: true,
+            valid: false,
+            reason: "Incomplete Carrybee BYOK bundle: x-carrybee-client-id, x-carrybee-client-secret, and x-carrybee-client-context are all required.",
         };
     }
     return { isByok: true, valid: true };

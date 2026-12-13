@@ -1,4 +1,4 @@
-export type SupportedCourier = "steadfast" | "pathao" | "redx" | "paperfly";
+export type SupportedCourier = "steadfast" | "pathao" | "redx" | "paperfly" | "carrybee";
 export interface ParcelCreateRequest {
     courier?: SupportedCourier | "auto";
     invoice: string;

@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased] - 2026-12-14
+- **Carrybee courier adapter (official merchant API, developers.carrybee.com)**: `create_parcel`, `track_parcel`, `cancel_parcel` and `get_balance` accept `carrybee`. Auth = `Client-ID` / `Client-Secret` / `Client-Context` (BYOK headers `x-carrybee-client-id`, `x-carrybee-client-secret`, `x-carrybee-client-context`, optional `x-carrybee-store-id`). The delivery address is auto-resolved to Carrybee city/zone through `/api/v2/address-details`; weight is sent in grams (1..25000). Carrybee is explicit-only (not in the auto cascades) and has no invented tariff: it publishes no rate card, so quotes say "rate not published" and balance is `UNSUPPORTED_BY_PROVIDER`. Failures before any order is sent (no pickup store, store lookup, unresolvable address) are marked `pre_booking`, so they never park the invoice in UNKNOWN_PENDING_RECONCILIATION.
+
 ## [2.7.5] - 2026-11-28
 - **Official 4-Courier Live Fraud Engine & Complete Registry Parity (2.7.5)**: Parallel real-time fraud & return-rate lookup across Pathao, Steadfast, RedX, Paperfly, and Aura Merchant Network (Zero Mock Data, clean API Connected SaaS telemetry), synchronized across courier.auraajenticai.cloud, client.auraajenticai.cloud, 
 pmjs.org, GitHub Release, and Glama Auto-Release.
