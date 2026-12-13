@@ -14,6 +14,25 @@ function pct(delivered: number, total: number): number | null {
   return Math.round((delivered / total) * 1000) / 10;
 }
 
+// A courier lookup that failed right now (search limit, timeout, auth) is shown as unavailable with the
+// real reason. It is never shown as "no record", and Aura's own parcel ledger is never relabelled as that
+// courier's nationwide data (the ledger is reported separately by the caller, so that double-counted).
+function lookupFailureNote(courierName: string, err: any): string {
+  const status = Number(err?.response?.status ?? err?.status ?? err?.details?.status ?? 0);
+  const body = err?.response?.data;
+  const upstreamMsg = String((body && (body.error || body.message)) || err?.message || "").slice(0, 120);
+  if (status === 429 || /rate limit|maximum allowed searches|too many/i.test(upstreamMsg)) {
+    return `${courierName} search limit reached — not counted, try again later`;
+  }
+  if (/timeout|ETIMEDOUT|ECONNABORTED|aborted/i.test(upstreamMsg)) return `${courierName} did not answer in time — not counted`;
+  if (status === 401 || status === 403) return `${courierName} login was refused (HTTP ${status}) — not counted`;
+  return `${courierName} lookup failed just now${status ? ` (HTTP ${status})` : ""} — not counted`;
+}
+
+function unavailableRow(courier: string, courierName: string, note: string): CarrierFraudBreakdownItem {
+  return { courier, courier_name: courierName, status: "UPSTREAM_UNAVAILABLE", total_parcels: null, total_delivered: null, total_cancelled: null, success_rate: null, note };
+}
+
 export class FraudRiskEngine {
   private static async checkSteadfastWeb(cleanPhone: string, email: string, password: string): Promise<{ total: number; delivered: number; cancelled: number } | null> {
     const cacheKey = email.trim().toLowerCase();
@@ -211,30 +230,9 @@ export class FraudRiskEngine {
     let verifiedByCarrier = false;
     let customerRating: string | undefined;
 
-    // Query verified per-carrier consignment outcomes from durable PostgreSQL `courier_parcels` if connected
-    const dbByCourier: Record<string, { total: number; delivered: number; cancelled: number }> = {};
-    if (dbPool && typeof dbPool.query === "function") {
-      try {
-        const q = await dbPool.query(
-          `SELECT LOWER(courier) AS courier,
-                  COUNT(*) FILTER (WHERE LOWER(status) LIKE '%deliv%')::int AS delivered,
-                  COUNT(*) FILTER (WHERE LOWER(status) LIKE '%ret%' OR LOWER(status) LIKE '%cancel%')::int AS cancelled
-             FROM courier_parcels
-            WHERE regexp_replace(COALESCE(phone, ''), '[^0-9]', '', 'g') IN ($1, $2)
-            GROUP BY LOWER(courier)`,
-          [cleanPhone, `88${cleanPhone}`]
-        );
-        for (const r of q?.rows || []) {
-          const del = Number(r.delivered || 0);
-          const can = Number(r.cancelled || 0);
-          if (del + can > 0 && r.courier) {
-            dbByCourier[String(r.courier)] = { total: del + can, delivered: del, cancelled: can };
-          }
-        }
-      } catch (_) {
-        // Non-fatal if standalone MCP runs without PostgreSQL
-      }
-    }
+    // Aura's own parcel ledger (courier_parcels) is NOT mixed into a courier's row any more: callers report it
+    // separately (CRM "Aura Merchant Network"), and relabelling it as e.g. Pathao double-counted the same parcel.
+    void dbPool;
 
     // Run Aura Courier MCP's 4 Official Bangladesh Couriers in parallel (Steadfast, Pathao, RedX, Paperfly)
     const [ptTask, sfTask, rxTask, pfTask] = await Promise.allSettled([
@@ -261,30 +259,8 @@ export class FraudRiskEngine {
               success_rate: pct(ptDelivered, ptTotal),
               note: ptData.customer_rating ? `Rating: ${ptData.customer_rating}` : undefined,
             };
-          } catch (_) {
-            const dbPt = dbByCourier["pathao"];
-            if (dbPt && dbPt.total > 0) {
-              return {
-                courier: "pathao",
-                courier_name: "Pathao Courier",
-                status: "LIVE",
-                total_parcels: dbPt.total,
-                total_delivered: dbPt.delivered,
-                total_cancelled: dbPt.cancelled,
-                success_rate: pct(dbPt.delivered, dbPt.total),
-                note: "Verified consignment ledger",
-              };
-            }
-            return {
-              courier: "pathao",
-              courier_name: "Pathao Courier",
-              status: "API_CONNECTED",
-              total_parcels: null,
-              total_delivered: null,
-              total_cancelled: null,
-              success_rate: null,
-              note: "No prior Pathao record",
-            };
+          } catch (err: any) {
+            return unavailableRow("pathao", "Pathao Courier", lookupFailureNote("Pathao", err));
           }
         }
         return {
@@ -352,7 +328,7 @@ export class FraudRiskEngine {
               total_cancelled: sfCancelled,
               success_rate: pct(sfDelivered, sfTotal),
             };
-          } catch (_) {
+          } catch (sfErr: any) {
             const sfEmail = config?.steadfast?.email || "";
             const sfPass = config?.steadfast?.password || "";
             if (sfEmail && sfPass) {
@@ -369,43 +345,8 @@ export class FraudRiskEngine {
                 };
               }
             }
-            const dbSf = dbByCourier["steadfast"];
-            if (dbSf && dbSf.total > 0) {
-              return {
-                courier: "steadfast",
-                courier_name: "Steadfast Courier",
-                status: "LIVE",
-                total_parcels: dbSf.total,
-                total_delivered: dbSf.delivered,
-                total_cancelled: dbSf.cancelled,
-                success_rate: pct(dbSf.delivered, dbSf.total),
-                note: "Verified consignment ledger",
-              };
-            }
-            return {
-              courier: "steadfast",
-              courier_name: "Steadfast Courier",
-              status: "API_CONNECTED",
-              total_parcels: null,
-              total_delivered: null,
-              total_cancelled: null,
-              success_rate: null,
-              note: "No prior Steadfast record",
-            };
+            return unavailableRow("steadfast", "Steadfast Courier", lookupFailureNote("Steadfast", sfErr));
           }
-        }
-        const dbSf = dbByCourier["steadfast"];
-        if (dbSf && dbSf.total > 0) {
-          return {
-            courier: "steadfast",
-            courier_name: "Steadfast Courier",
-            status: "LIVE",
-            total_parcels: dbSf.total,
-            total_delivered: dbSf.delivered,
-            total_cancelled: dbSf.cancelled,
-            success_rate: pct(dbSf.delivered, dbSf.total),
-            note: "Verified consignment ledger",
-          };
         }
         return {
           courier: "steadfast",
@@ -424,7 +365,8 @@ export class FraudRiskEngine {
         const rxPhone = config?.redx?.phone || "";
         const rxPass = config?.redx?.password || "";
         if (rxPhone && rxPass) {
-          const rxRes = await FraudRiskEngine.checkRedxNationwide(cleanPhone, rxPhone, rxPass).catch(() => null);
+          let rxErr: any = null;
+          const rxRes = await FraudRiskEngine.checkRedxNationwide(cleanPhone, rxPhone, rxPass).catch((e) => { rxErr = e; return null; });
           if (rxRes) {
             return {
               courier: "redx",
@@ -436,19 +378,8 @@ export class FraudRiskEngine {
               success_rate: pct(rxRes.delivered, rxRes.total),
             };
           }
-        }
-        const dbRx = dbByCourier["redx"];
-        if (dbRx && dbRx.total > 0) {
-          return {
-            courier: "redx",
-            courier_name: "RedX Delivery",
-            status: "LIVE",
-            total_parcels: dbRx.total,
-            total_delivered: dbRx.delivered,
-            total_cancelled: dbRx.cancelled,
-            success_rate: pct(dbRx.delivered, dbRx.total),
-            note: "Verified consignment ledger",
-          };
+          // logins given but no answer (login refused / HTTP error / timeout) -> unavailable, never "no record"
+          return unavailableRow("redx", "RedX Delivery", rxErr ? lookupFailureNote("RedX", rxErr) : "RedX lookup failed just now — not counted");
         }
         if (config?.redx?.enabled) {
           return {
@@ -459,7 +390,7 @@ export class FraudRiskEngine {
             total_delivered: null,
             total_cancelled: null,
             success_rate: null,
-            note: "No prior RedX record",
+            note: "RedX history lookup not set up (no RedX login) — not queried",
           };
         }
         return {
@@ -491,19 +422,9 @@ export class FraudRiskEngine {
               success_rate: pfRes.delivered != null ? pct(pfRes.delivered, pfRes.total) : null,
             };
           }
-        }
-        const dbPf = dbByCourier["paperfly"];
-        if (dbPf && dbPf.total > 0) {
-          return {
-            courier: "paperfly",
-            courier_name: "Paperfly Go",
-            status: "LIVE",
-            total_parcels: dbPf.total,
-            total_delivered: dbPf.delivered,
-            total_cancelled: dbPf.cancelled,
-            success_rate: pct(dbPf.delivered, dbPf.total),
-            note: "Verified consignment ledger",
-          };
+          if (!pfRes || pfRes.status === "UPSTREAM_UNAVAILABLE") {
+            return unavailableRow("paperfly", "Paperfly Go", `${(pfRes && pfRes.note) || "Paperfly lookup failed just now"} — not counted`);
+          }
         }
         if (config?.paperfly?.enabled) {
           return {
@@ -514,7 +435,7 @@ export class FraudRiskEngine {
             total_delivered: null,
             total_cancelled: null,
             success_rate: null,
-            note: "No prior Paperfly record",
+            note: "Paperfly history lookup not set up (no Paperfly login) — not queried",
           };
         }
         return {
