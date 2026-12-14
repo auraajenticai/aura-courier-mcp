@@ -1,6 +1,7 @@
 import axios from "axios";
 import { withGetRetry } from "../envelope.js";
 import { classifyZoneFromAddressAndDistance, computeCourierQuote, } from "../tariffs.js";
+import { detectThanaFromText, toEnglishAdminName } from "../bd_gazetteer.js";
 export class GoogleMapsAdapter {
     apiKey;
     defaultHub = {
@@ -84,7 +85,9 @@ export class GoogleMapsAdapter {
      * Validate and Geocode Bangladesh Address using Google Maps Geocoding API (T5)
      */
     async validateAndGeocode(req) {
-        const thanaInput = req.thana ? String(req.thana) : null;
+        // The thana written in the address text wins over the geocoder's nearest-area guess
+        const textMatch = detectThanaFromText(req.address, req.district);
+        const thanaInput = req.thana ? String(req.thana) : textMatch?.thana ?? null;
         const fullQuery = [req.address, req.thana, req.district, "Bangladesh"]
             .filter(Boolean)
             .join(", ");
@@ -98,6 +101,7 @@ export class GoogleMapsAdapter {
                     address: fullQuery,
                     components: "country:BD",
                     language: "en",
+                    region: "bd",
                     key: this.apiKey,
                 },
                 timeout: 8000,
@@ -110,7 +114,7 @@ export class GoogleMapsAdapter {
             const components = result.address_components || [];
             const location = result.geometry?.location || { lat: 23.8103, lng: 90.4125 };
             const locType = String(result.geometry?.location_type || "APPROXIMATE");
-            // Derive thana_resolved strictly from Google address_components; NEVER echo thana_input!
+            // Geocoder thana comes strictly from Google address_components; NEVER echo the caller's req.thana!
             let thanaResolved = null;
             let district = "";
             let division = "";
@@ -131,6 +135,10 @@ export class GoogleMapsAdapter {
                     division = c.long_name;
                 }
             }
+            const geocoderThana = thanaResolved ? toEnglishAdminName(thanaResolved, "thana") : null;
+            thanaResolved = textMatch?.thana ?? geocoderThana;
+            district = toEnglishAdminName(district, "district");
+            division = toEnglishAdminName(division, "division");
             let rawConf = 50;
             if (locType === "ROOFTOP")
                 rawConf = 95;
@@ -139,6 +147,9 @@ export class GoogleMapsAdapter {
             else if (locType === "GEOMETRIC_CENTER")
                 rawConf = 55;
             const qa = this.buildQualityAssessment(req, result.formatted_address, locType, rawConf, thanaResolved);
+            if (textMatch && geocoderThana && (detectThanaFromText(geocoderThana)?.thana ?? geocoderThana) !== textMatch.thana) {
+                qa.warnings.push(`thana_resolved '${textMatch.thana}' was taken from the address text; geocoder suggested '${geocoderThana}'.`);
+            }
             return {
                 success: true,
                 formatted_address: result.formatted_address,
@@ -184,6 +195,8 @@ export class GoogleMapsAdapter {
                     origin: { location: { latLng: { latitude: this.defaultHub.lat, longitude: this.defaultHub.lng } } },
                     destination: { location: { latLng: { latitude: destLat, longitude: destLng } } },
                     travelMode: "DRIVE",
+                    languageCode: "en",
+                    regionCode: "BD",
                 }, {
                     headers: {
                         "Content-Type": "application/json",
@@ -270,7 +283,8 @@ export class GoogleMapsAdapter {
         };
     }
     async fallbackAddressParse(req) {
-        const thanaInput = req.thana ? String(req.thana) : null;
+        const textMatch = detectThanaFromText(req.address, req.district);
+        const thanaInput = req.thana ? String(req.thana) : textMatch?.thana ?? null;
         const fullQuery = [req.address, req.thana, req.district, "Bangladesh"].filter(Boolean).join(", ");
         const lower = fullQuery.toLowerCase();
         const BD_DISTRICTS = [
@@ -291,14 +305,16 @@ export class GoogleMapsAdapter {
             { match: /dhanmondi|ধানমন্ডি/, district: "Dhaka", division: "Dhaka Division", lat: 23.7461, lng: 90.3742 },
             { match: /gulshan|গুলশান|banani|বনানী/, district: "Dhaka", division: "Dhaka Division", lat: 23.7925, lng: 90.4078 },
         ];
-        const matched = BD_DISTRICTS.find((d) => d.match.test(lower)) || {
+        const matched = BD_DISTRICTS.find((d) => d.match.test(lower)) ||
+            // e.g. "Agrabad" with no city written: place it in the thana's district, not in Dhaka
+            BD_DISTRICTS.find((d) => d.district === textMatch?.district && d.district !== "Dhaka") || {
             district: req.district || "Dhaka",
             division: "Dhaka Division",
             lat: 23.7805,
             lng: 90.4078,
         };
-        // Never echo thana_input into thana_resolved in fallback mode
-        const thanaResolved = null;
+        // Never echo the caller's req.thana into thana_resolved; only the address text counts
+        const thanaResolved = textMatch?.thana ?? null;
         const locType = "APPROXIMATE";
         const qa = this.buildQualityAssessment(req, fullQuery, locType, 55, thanaResolved);
         return {
@@ -306,7 +322,7 @@ export class GoogleMapsAdapter {
             formatted_address: fullQuery,
             thana_input: thanaInput,
             thana_resolved: thanaResolved,
-            thana: "",
+            thana: thanaResolved || "",
             district: matched.district,
             division: matched.division,
             coordinates: { lat: matched.lat, lng: matched.lng },
