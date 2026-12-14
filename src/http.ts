@@ -195,6 +195,9 @@ export function keysFromRequest(req: Request): EnvSource {
     CARRYBEE_CLIENT_SECRET: pick("x-carrybee-client-secret", "CARRYBEE_CLIENT_SECRET"),
     CARRYBEE_CLIENT_CONTEXT: pick("x-carrybee-client-context", "CARRYBEE_CLIENT_CONTEXT"),
     CARRYBEE_STORE_ID: pick("x-carrybee-store-id", "CARRYBEE_STORE_ID"),
+    CARRYBEE_MERCHANT_PHONE: pick("x-carrybee-merchant-phone", "CARRYBEE_MERCHANT_PHONE"),
+    CARRYBEE_MERCHANT_PASSWORD: pick("x-carrybee-merchant-password", "CARRYBEE_MERCHANT_PASSWORD"),
+    CARRYBEE_BUSINESS_ID: pick("x-carrybee-business-id", "CARRYBEE_BUSINESS_ID"),
     CARRYBEE_BASE_URL: pickBaseUrl("carrybee", "x-carrybee-base-url", "CARRYBEE_BASE_URL", "https://developers.carrybee.com"),
     GOOGLE_MAPS_API_KEY: pick("x-google-maps-key", "GOOGLE_MAPS_API_KEY", true),
   };
@@ -740,6 +743,15 @@ function handleCourierWebhook(provider: SupportedCourier) {
     }
 
     const payload = req.body || {};
+    if (provider === "carrybee") {
+      // Carrybee's contract: echo the verified secret header back. The integration (test) event must get 202.
+      const cbHdr = String(req.headers["x-cb-webhook-integration-header"] || "").trim();
+      if (cbHdr) res.setHeader("X-CB-Webhook-Integration-Header", cbHdr);
+      const cbEvent = String(payload.event || "").toLowerCase();
+      if (!cbEvent || cbEvent.includes("integration") || (!payload.consignment_id && !payload.merchant_order_id)) {
+        return res.status(202).json({ ok: true, status: "webhook_verified" });
+      }
+    }
     if (provider === "pathao" && String(payload.event || "").toLowerCase() === "webhook_integration") {
       // P0-02 Fix: NEVER return PATHAO_CLIENT_SECRET or AURA_WEBHOOK_SECRET in any HTTP response.
       return res.status(202).json({ ok: true, status: "webhook_verified" });
@@ -823,7 +835,7 @@ function handleCourierWebhook(provider: SupportedCourier) {
       }
     }
 
-    return res.status(200).json(
+    return res.status(provider === "carrybee" ? 202 : 200).json(
       wrapSuccess(
         {
           status: "success",
@@ -843,6 +855,7 @@ app.post(["/webhooks/steadfast", "/webhooks/steadfast/:merchant_token"], handleC
 app.post(["/webhooks/pathao", "/webhooks/pathao/:merchant_token"], handleCourierWebhook("pathao"));
 app.post(["/webhooks/redx", "/webhooks/redx/:merchant_token"], handleCourierWebhook("redx"));
 app.post(["/webhooks/paperfly", "/webhooks/paperfly/:merchant_token"], handleCourierWebhook("paperfly"));
+app.post(["/webhooks/carrybee", "/webhooks/carrybee/:merchant_token"], handleCourierWebhook("carrybee"));
 
 /**
  * GET /track/:code - Hardened Public & Authenticated Tracking Gateway
@@ -1102,12 +1115,13 @@ app.get("/health", (req, res) => {
     version: APP_VERSION,
     tools_count: TOOLS.length,
     spatial_engine: "Google Maps Platform (gmp_git_agentskills_v1)",
-    fraud_engine: "Pathao Nationwide v2 + Steadfast Nationwide API + BD Prefix Validator",
+    fraud_engine: "Pathao + Steadfast + RedX + Paperfly + Carrybee customer history + BD Prefix Validator",
     webhooks: {
       steadfast: "/webhooks/steadfast",
       pathao: "/webhooks/pathao",
       redx: "/webhooks/redx",
       paperfly: "/webhooks/paperfly",
+      carrybee: "/webhooks/carrybee",
     },
     performance: {
       sessions_active: sessions.size,

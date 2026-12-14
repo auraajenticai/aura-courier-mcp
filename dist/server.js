@@ -103,7 +103,7 @@ export const TOOLS = [
     },
     {
         name: "check_fraud_risk",
-        description: "Screen a customer phone number against live nationwide Bangladesh logistics databases (Steadfast & Pathao) and the BTRC 11-digit prefix validator for delivery success rate, cancellation counts, and return fraud risk level ('INVALID_NUMBER', 'NO_HISTORY', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'). READ-ONLY DIAGNOSTIC QUERY: Returns null rates when a number is invalid or has 0 parcel history. Expects an 11-digit Bangladeshi mobile number ('01[3-9]XXXXXXXX').",
+        description: "Screen a customer phone number against live nationwide Bangladesh logistics databases (Steadfast, Pathao, RedX, Paperfly, Carrybee — each courier that is connected) and the BTRC 11-digit prefix validator for delivery success rate, cancellation counts, and return fraud risk level ('INVALID_NUMBER', 'NO_HISTORY', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'). READ-ONLY DIAGNOSTIC QUERY: Returns null rates when a number is invalid or has 0 parcel history. Expects an 11-digit Bangladeshi mobile number ('01[3-9]XXXXXXXX').",
         annotations: {
             title: "Check Customer Fraud Risk",
             readOnlyHint: true,
@@ -161,7 +161,7 @@ export const TOOLS = [
     },
     {
         name: "compare_courier_rates",
-        description: "Execute side-by-side tariff, structured SLA ({min, max}), and COD collection fee comparisons across all four major Bangladeshi couriers (Steadfast, Pathao, RedX, Paperfly) for any destination nationwide using the unified tariff table (meta.source='static_tariff'). Evaluates exact parcel weight, declared COD amount, and optimization priority ('cheapest', 'fastest', 'balanced') to select the recommended courier. READ-ONLY CALCULATION ENGINE.",
+        description: "Execute side-by-side tariff, structured SLA ({min, max}), and COD collection fee comparisons across five Bangladeshi couriers (Steadfast, Pathao, RedX, Paperfly from the unified tariff table, plus a LIVE Carrybee quote from Carrybee’s own rate engine) for any destination nationwide using the unified tariff table (meta.source='static_tariff'). Evaluates exact parcel weight, declared COD amount, and optimization priority ('cheapest', 'fastest', 'balanced') to select the recommended courier. READ-ONLY CALCULATION ENGINE.",
         annotations: {
             title: "Compare Multi-Carrier Rates",
             readOnlyHint: true,

@@ -164,9 +164,43 @@ export class FraudRiskEngine {
         return { status: "LIVE", total, delivered, cancelled };
     }
     /**
-     * Real-Time Official 4-Courier Fraud & Delivery Risk Evaluation (v2.7.5)
-     * Executes parallel live lookups across Aura Courier MCP's 4 official carriers:
-     * Steadfast, Pathao, RedX, and Paperfly (plus verified PostgreSQL consignment history).
+     * Carrybee customer history — the same endpoint the Carrybee merchant panel uses
+     * (POST api-merchant.carrybee.com/api/v2/login {phone:"+88…", password} -> data.accessToken;
+     *  GET  api-merchant.carrybee.com/api/v2/businesses/{business_id}/fraud-check/{phone} -> data.total_order, data.cancelled_order).
+     * Needs the merchant-panel login (CARRYBEE_MERCHANT_PHONE / CARRYBEE_MERCHANT_PASSWORD); business_id comes from
+     * CARRYBEE_BUSINESS_ID or the account's own /api/v2/stores. Returns null on any failure — never a guess.
+     */
+    static async checkCarrybeeNationwide(cleanPhone, loginPhone, password, businessId) {
+        const normLogin = loginPhone.replace(/\D/g, "").replace(/^88/, "");
+        if (!/^01[3-9]\d{8}$/.test(normLogin) || !password || !/^\d+$/.test(businessId))
+            return null;
+        const cacheKey = "cb:" + normLogin;
+        const now = Date.now();
+        const cached = redxWebTokenCache.get(cacheKey);
+        let accessToken = cached && cached.expiresAt > now ? cached.token : "";
+        if (!accessToken) {
+            const loginRes = await axios.post("https://api-merchant.carrybee.com/api/v2/login", { phone: `+88${normLogin}`, password }, { timeout: 8000, maxRedirects: 0, validateStatus: () => true, headers: { Accept: "application/json", "Content-Type": "application/json" } });
+            accessToken = String(loginRes.data?.data?.accessToken || "").trim();
+            if (loginRes.status !== 200 || !accessToken)
+                return null;
+            redxWebTokenCache.set(cacheKey, { token: accessToken, expiresAt: now + 45 * 60 * 1000 });
+        }
+        const res = await axios.get(`https://api-merchant.carrybee.com/api/v2/businesses/${businessId}/fraud-check/${encodeURIComponent(cleanPhone)}`, { timeout: 8000, maxRedirects: 0, validateStatus: () => true, headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" } });
+        if (res.status === 401) {
+            redxWebTokenCache.delete(cacheKey);
+            return null;
+        }
+        const d = res.data?.data;
+        if (res.status !== 200 || res.data?.error || !d)
+            return null;
+        const total = Math.max(0, Number(d.total_order ?? 0));
+        const cancelled = Math.max(0, Math.min(total, Number(d.cancelled_order ?? 0)));
+        return { total, delivered: Math.max(0, total - cancelled), cancelled };
+    }
+    /**
+     * Real-Time Official 5-Courier Fraud & Delivery Risk Evaluation (v2.7.7)
+     * Executes parallel live lookups across Aura Courier MCP's 5 official carriers:
+     * Steadfast, Pathao, RedX, Paperfly and Carrybee (plus verified PostgreSQL consignment history).
      * Strictly Zero Mock Data: non-queried or zero-record carrier APIs return `null` counts with clean SaaS status.
      */
     static async evaluateRisk(phoneNumber, steadfastAdapter, pathaoAdapter, config, dbPool) {
@@ -199,8 +233,8 @@ export class FraudRiskEngine {
         // Aura's own parcel ledger (courier_parcels) is NOT mixed into a courier's row any more: callers report it
         // separately (CRM "Aura Merchant Network"), and relabelling it as e.g. Pathao double-counted the same parcel.
         void dbPool;
-        // Run Aura Courier MCP's 4 Official Bangladesh Couriers in parallel (Steadfast, Pathao, RedX, Paperfly)
-        const [ptTask, sfTask, rxTask, pfTask] = await Promise.allSettled([
+        // Run Aura Courier MCP's 5 Official Bangladesh Couriers in parallel (Steadfast, Pathao, RedX, Paperfly, Carrybee)
+        const [ptTask, sfTask, rxTask, pfTask, cbTask] = await Promise.allSettled([
             // 1. Pathao Courier (Nationwide Aladdin / Merchant user/success DB)
             (async () => {
                 if (pathaoAdapter && pathaoAdapter.isConfigured()) {
@@ -412,8 +446,52 @@ export class FraudRiskEngine {
                     note: "Not configured",
                 };
             })(),
+            // 5. Carrybee Express (merchant-panel customer history)
+            (async () => {
+                const cbPhone = config?.carrybee?.merchantPhone || "";
+                const cbPass = config?.carrybee?.merchantPassword || "";
+                const cbBiz = config?.carrybee?.businessId || "";
+                if (cbPhone && cbPass && cbBiz) {
+                    let cbErr = null;
+                    const cbRes = await FraudRiskEngine.checkCarrybeeNationwide(cleanPhone, cbPhone, cbPass, cbBiz).catch((e) => { cbErr = e; return null; });
+                    if (cbRes) {
+                        return {
+                            courier: "carrybee",
+                            courier_name: "Carrybee Express",
+                            status: "LIVE",
+                            total_parcels: cbRes.total,
+                            total_delivered: cbRes.delivered,
+                            total_cancelled: cbRes.cancelled,
+                            success_rate: pct(cbRes.delivered, cbRes.total),
+                        };
+                    }
+                    return unavailableRow("carrybee", "Carrybee Express", cbErr ? lookupFailureNote("Carrybee", cbErr) : "Carrybee lookup failed just now — not counted");
+                }
+                if (config?.carrybee?.enabled) {
+                    return {
+                        courier: "carrybee",
+                        courier_name: "Carrybee Express",
+                        status: "API_CONNECTED",
+                        total_parcels: null,
+                        total_delivered: null,
+                        total_cancelled: null,
+                        success_rate: null,
+                        note: "Carrybee history lookup not set up (no Carrybee merchant login) — not queried",
+                    };
+                }
+                return {
+                    courier: "carrybee",
+                    courier_name: "Carrybee Express",
+                    status: "NOT_CONNECTED",
+                    total_parcels: null,
+                    total_delivered: null,
+                    total_cancelled: null,
+                    success_rate: null,
+                    note: "Not configured",
+                };
+            })(),
         ]);
-        for (const settled of [ptTask, sfTask, rxTask, pfTask]) {
+        for (const settled of [ptTask, sfTask, rxTask, pfTask, cbTask]) {
             if (settled.status === "fulfilled" && settled.value) {
                 breakdown.push(settled.value);
             }

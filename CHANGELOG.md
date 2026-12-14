@@ -3,6 +3,13 @@
 ## [Unreleased] - 2026-12-14
 - **Carrybee courier adapter (official merchant API, developers.carrybee.com)**: `create_parcel`, `track_parcel`, `cancel_parcel` and `get_balance` accept `carrybee`. Auth = `Client-ID` / `Client-Secret` / `Client-Context` (BYOK headers `x-carrybee-client-id`, `x-carrybee-client-secret`, `x-carrybee-client-context`, optional `x-carrybee-store-id`). The delivery address is auto-resolved to Carrybee city/zone through `/api/v2/address-details`; weight is sent in grams (1..25000). Carrybee is explicit-only (not in the auto cascades) and has no invented tariff: it publishes no rate card, so quotes say "rate not published" and balance is `UNSUPPORTED_BY_PROVIDER`. Failures before any order is sent (no pickup store, store lookup, unresolvable address) are marked `pre_booking`, so they never park the invoice in UNKNOWN_PENDING_RECONCILIATION.
 
+## [2.7.7] - 2026-12-15
+- **Carrybee is now a full 5th courier everywhere:**
+  - **Live rate quote** in `compare_courier_rates`: priced by Carrybee's own rate engine (the endpoint behind carrybee.com/calculator), origin = the merchant's default pickup store, destination resolved by Carrybee's address API. Verified: Dhaka→Chattogram 1 kg ৳135 from our store zone, 5 kg ৳220.
+  - **Fraud / customer history** in `check_fraud_risk`: Carrybee merchant-panel customer history (login + `/businesses/{id}/fraud-check/{phone}`). Needs `CARRYBEE_MERCHANT_PHONE`, `CARRYBEE_MERCHANT_PASSWORD`, `CARRYBEE_BUSINESS_ID`; until then the row honestly says "not set up".
+  - **Webhook** `POST /webhooks/carrybee`: verifies `X-CB-Webhook-Integration-Header` against `CARRYBEE_WEBHOOK_SECRET`, echoes it back and answers 202 (Carrybee's contract); events recorded with replay protection.
+- 66/66 tests (4 new).
+
 ## [2.7.6] - 2026-12-15
 - **Geocoding: the thana written in the address wins** over Google's nearest-area guess (e.g. Bosila/Mohammadpur no longer resolves to Hazaribag); district/division normalised to English; `thana_input` filled from the text; a warning notes when Google suggested a different thana. Response shape unchanged.
 - Security headers (HSTS, X-Frame-Options, Permissions-Policy), RFC 9116 security.txt, Carrybee tracking links, MCP gateway burst cap 600/min (shipped since 2.7.5 tag).

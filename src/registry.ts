@@ -673,7 +673,39 @@ export class CourierRegistry {
   }
 
   async compareRates(req: CourierRateComparisonRequest): Promise<CourierRateComparisonResponse> {
-    return await this.googleMaps.compareRates(req);
+    const result = await this.googleMaps.compareRates(req);
+    // Carrybee: a LIVE quote from Carrybee's own rate engine (not the static table). Added only when it answers.
+    const cb = this.adapters.get("carrybee") as CarrybeeAdapter | undefined;
+    const live = cb ? await cb.getLiveQuote(req.recipient_address, req.weight_kg || 0.5).catch(() => null) : null;
+    if (live) {
+      const insideDhaka = result.zone === "inside_dhaka";
+      const sla = insideDhaka ? { min: 24, max: 48 } : { min: 72, max: 96 };
+      (result.quotes as any[]).push({
+        courier: "carrybee",
+        courier_name: "Carrybee Express",
+        base_delivery_fee: live.delivery_fee,
+        weight_surcharge: 0,
+        cod_percent: null,
+        cod_charge: null,
+        total_cost: live.delivery_fee - (live.discount || 0),
+        sla_hours: sla,
+        estimated_hours: `${sla.min}–${sla.max}h`,
+        coverage_notes:
+          "Live price from Carrybee's own rate engine (weight already included). COD charge follows your Carrybee merchant agreement and is not added here. SLA per Carrybee: Dhaka 24–48h, outside Dhaka 3–4 days.",
+        price_source: "carrybee_live",
+        is_recommended: false,
+      });
+      if (req.priority === "cheapest") {
+        const all = (result.quotes as any[]).filter((q) => typeof q.total_cost === "number");
+        const best = all.sort((a, b) => a.total_cost - b.total_cost)[0];
+        if (best) {
+          (result.quotes as any[]).forEach((q) => (q.is_recommended = q.courier === best.courier));
+          result.recommended_courier = best.courier;
+          result.recommendation_reason = `${best.courier_name} offers the lowest total on this route (৳${best.total_cost}).`;
+        }
+      }
+    }
+    return result;
   }
 
   /**

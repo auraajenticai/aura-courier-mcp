@@ -737,6 +737,14 @@ export function authenticateWebhook(req, provider) {
             return { valid: true, tenantId: "default", authMethod: "paperfly_secret" };
         }
     }
+    // 3b. Carrybee: shared secret in X-CB-Webhook-Integration-Header (Carrybee's documented contract; no HMAC).
+    const cbSig = req.headers["x-cb-webhook-integration-header"];
+    if (prov === "carrybee" && cbSig && typeof cbSig === "string") {
+        const cbSecret = (process.env.CARRYBEE_WEBHOOK_SECRET || "").trim();
+        if (cbSecret && safeCompare(cbSig.trim(), cbSecret)) {
+            return { valid: true, tenantId: (process.env.CARRYBEE_WEBHOOK_TENANT || "default").trim() || "default", authMethod: "carrybee_secret" };
+        }
+    }
     // 4. Platform Webhook Master Secret or Cryptographically Registered Tenant Key ONLY
     const paramToken = (req.params && req.params.merchant_token)
         ? String(req.params.merchant_token).trim()

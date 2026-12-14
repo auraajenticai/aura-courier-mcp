@@ -39,6 +39,12 @@ export interface CourierConfig {
         storeId: string;
         baseUrl: string;
         enabled: boolean;
+        /** Merchant-panel login, used ONLY by the fraud check (api-merchant.carrybee.com). */
+        merchantPhone?: string;
+        merchantPassword?: string;
+        businessId?: string;
+        /** Shared secret Carrybee sends in X-CB-Webhook-Integration-Header. */
+        webhookSecret?: string;
     };
     googleMaps: {
         apiKey: string;

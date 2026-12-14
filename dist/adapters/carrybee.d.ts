@@ -31,6 +31,24 @@ export declare class CarrybeeAdapter implements CourierAdapter {
     private static upstreamMessage;
     /** Pickup store: the configured one, else the account's first store. No store -> clear, non-retryable error. */
     private resolveStoreId;
+    /**
+     * Live delivery charge from Carrybee's own public rate engine — the same endpoint carrybee.com/calculator
+     * calls (GET api-merchant.carrybee.com/api/v2/orders/landing-price-calculation; verified 2026-12-15:
+     * Dhaka→Chattogram 1 kg = ৳125, 5 kg = ৳220, identical to the website). Origin = this account's default
+     * pickup store; destination = Carrybee's own address resolver. Returns null (never a guess) on any failure.
+     */
+    getLiveQuote(recipientAddress: string, weightKg: number): Promise<{
+        delivery_fee: number;
+        discount: number;
+        from: {
+            city_id: number;
+            zone_id: number;
+        };
+        to: {
+            city_id: number;
+            zone_id: number;
+        };
+    } | null>;
     /** Free-text address -> Carrybee city_id + zone_id (Carrybee's own resolver). */
     resolveAddress(address: string): Promise<{
         city_id: number;

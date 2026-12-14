@@ -114,6 +114,41 @@ export class CarrybeeAdapter implements CourierAdapter {
     return Number(first.id ?? first.store_id);
   }
 
+  /**
+   * Live delivery charge from Carrybee's own public rate engine — the same endpoint carrybee.com/calculator
+   * calls (GET api-merchant.carrybee.com/api/v2/orders/landing-price-calculation; verified 2026-12-15:
+   * Dhaka→Chattogram 1 kg = ৳125, 5 kg = ৳220, identical to the website). Origin = this account's default
+   * pickup store; destination = Carrybee's own address resolver. Returns null (never a guess) on any failure.
+   */
+  async getLiveQuote(recipientAddress: string, weightKg: number): Promise<{ delivery_fee: number; discount: number; from: { city_id: number; zone_id: number }; to: { city_id: number; zone_id: number } } | null> {
+    if (!this.isConfigured()) return null;
+    try {
+      const storesRes = await this.client.get("/api/v2/stores", { headers: this.authHeaders() });
+      const stores: any[] = Array.isArray(storesRes.data?.data?.stores) ? storesRes.data.data.stores : [];
+      const wanted = String(this.storeId || "").trim();
+      const store =
+        stores.find((s) => wanted && String(s?.id) === wanted) ||
+        stores.find((s) => s?.is_default_pickup_store) ||
+        stores[0];
+      const fromCity = Number(store?.city_id);
+      const fromZone = Number(store?.zone_id);
+      if (!(fromCity > 0) || !(fromZone > 0)) return null;
+      const to = await this.resolveAddress(recipientAddress);
+      const grams = Math.min(25000, Math.max(1, Math.round(Number(weightKg || 0.5) * 1000)));
+      const res = await axios.get("https://api-merchant.carrybee.com/api/v2/orders/landing-price-calculation", {
+        params: { delivery_type: 1, item_type: 1, weight: grams, from_city_id: fromCity, city_id: to.city_id, from_zone_id: fromZone, zone_id: to.zone_id },
+        timeout: 10000,
+        validateStatus: () => true,
+        headers: { Accept: "application/json" },
+      });
+      const fee = Number(res.data?.data?.delivery_fee);
+      if (res.status !== 200 || res.data?.error || !(fee > 0)) return null;
+      return { delivery_fee: fee, discount: Number(res.data?.data?.discount || 0), from: { city_id: fromCity, zone_id: fromZone }, to };
+    } catch {
+      return null;
+    }
+  }
+
   /** Free-text address -> Carrybee city_id + zone_id (Carrybee's own resolver). */
   async resolveAddress(address: string): Promise<{ city_id: number; zone_id: number }> {
     this.requireConfigured();

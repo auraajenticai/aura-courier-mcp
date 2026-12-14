@@ -1,4 +1,4 @@
-# 🚚 AURA COURIER MCP v2.7.6 — THE ENTERPRISE LOGISTICS MASTER MANUAL
+# 🚚 AURA COURIER MCP v2.7.7 — THE ENTERPRISE LOGISTICS MASTER MANUAL
 ### Universal Multi-Carrier Logistics Engine, Spatial Intelligence Hub & Zero-Risk COD Gateway
 **Published by Aura Agentic AI · Architected with DeepMind Principles & Google Maps Platform**
 
@@ -11,7 +11,7 @@
 ### Core Architectural Pillars
 ```mermaid
 graph TD
-    AI[AI Agent / Vertex AI / Dashboard] -->|Streamable-HTTP / MCP| MCP[Aura Courier MCP Server v2.7.6]
+    AI[AI Agent / Vertex AI / Dashboard] -->|Streamable-HTTP / MCP| MCP[Aura Courier MCP Server v2.7.7]
     
     subgraph "Intelligent Logic Engines"
         MCP --> ROUTER[Multi-Carrier Smart Router]
@@ -159,7 +159,7 @@ Aura Courier MCP exports 9 tools conforming to the MCP Specification (`2024-11-0
 * **Input Schema**: `{"recipient_address": "Chittagong GEC Circle", "weight_kg": 1.0}`
 
 ### 8. `compare_courier_rates` *(v2.4 New)*
-* **Purpose**: Side-by-side tariff, SLA, and COD fee comparison across all 4 carriers for any destination.
+* **Purpose**: Side-by-side tariff, SLA, and COD fee comparison across all 5 carriers for any destination (Carrybee priced live from its own rate engine).
 * **Input Schema**:
   ```json
   {

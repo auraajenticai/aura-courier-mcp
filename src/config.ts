@@ -51,6 +51,12 @@ export interface CourierConfig {
     storeId: string;
     baseUrl: string;
     enabled: boolean;
+    /** Merchant-panel login, used ONLY by the fraud check (api-merchant.carrybee.com). */
+    merchantPhone?: string;
+    merchantPassword?: string;
+    businessId?: string;
+    /** Shared secret Carrybee sends in X-CB-Webhook-Integration-Header. */
+    webhookSecret?: string;
   };
   googleMaps: {
     apiKey: string;
@@ -157,6 +163,10 @@ export function loadConfig(src: EnvSource = process.env): CourierConfig {
       clientSecret: src.CARRYBEE_CLIENT_SECRET || "",
       clientContext: src.CARRYBEE_CLIENT_CONTEXT || "",
       storeId: src.CARRYBEE_STORE_ID || "",
+      merchantPhone: src.CARRYBEE_MERCHANT_PHONE || "",
+      merchantPassword: src.CARRYBEE_MERCHANT_PASSWORD || "",
+      businessId: src.CARRYBEE_BUSINESS_ID || "",
+      webhookSecret: src.CARRYBEE_WEBHOOK_SECRET || "",
       baseUrl: validateCarrierBaseUrl("carrybee", src.CARRYBEE_BASE_URL, "https://developers.carrybee.com"),
       enabled: Boolean(src.CARRYBEE_CLIENT_ID && src.CARRYBEE_CLIENT_SECRET && src.CARRYBEE_CLIENT_CONTEXT),
     },
