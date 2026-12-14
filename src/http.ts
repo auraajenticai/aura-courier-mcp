@@ -923,8 +923,18 @@ app.get("/track/:code", trackingLimiter, async (req: Request, res: Response) => 
   const codDisplay = isOwner ? `৳ ${Number(codAmount).toLocaleString()}` : "Protected (Merchant Only)";
   const statusText = trackResult?.status || raw.order_status || (dbParcel?.status ? dbParcel.status.charAt(0).toUpperCase() + dbParcel.status.slice(1) : "Not Found");
   const resolvedCourier = (dbParcel?.courier || courier || "pathao").toLowerCase();
-  const carrierName = resolvedCourier === "pathao" ? "Pathao Express" : (resolvedCourier === "steadfast" ? "Steadfast Courier" : resolvedCourier === "redx" ? "RedX Delivery" : resolvedCourier === "paperfly" ? "Paperfly Go" : resolvedCourier.toUpperCase());
-  const shortLink = raw.short_link || (carrierName.toLowerCase().includes("pathao") ? `https://merchant.pathao.com/tracking?consignment_id=${code}` : (carrierName.toLowerCase().includes("steadfast") ? `https://steadfast.com.bd/t/${code}` : ""));
+  const carrierName = resolvedCourier === "pathao"
+    ? "Pathao Express"
+    : resolvedCourier === "steadfast"
+      ? "Steadfast Courier"
+      : resolvedCourier === "redx"
+        ? "RedX Delivery"
+        : resolvedCourier === "paperfly"
+          ? "Paperfly Go"
+          : resolvedCourier === "carrybee"
+            ? "Carrybee Express"
+            : resolvedCourier.toUpperCase();
+  const shortLink = raw.short_link || (carrierName.toLowerCase().includes("pathao") ? `https://merchant.pathao.com/tracking?consignment_id=${code}` : (carrierName.toLowerCase().includes("steadfast") ? `https://steadfast.com.bd/t/${code}` : (carrierName.toLowerCase().includes("carrybee") ? `https://carrybee.com/track/${code}` : "")));
   const updatedAt = raw.order_status_updated_at || raw.updated_at || trackResult?.updated_at || (dbParcel?.updated_at ? new Date(dbParcel.updated_at).toLocaleString("en-GB") : new Date().toLocaleString());
 
   const isDelivered = String(statusText).toLowerCase().includes("deliv");
