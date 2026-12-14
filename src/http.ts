@@ -350,8 +350,8 @@ app.post("/admin/tokens/revoke", async (req: Request, res: Response) => {
   return res.json({ ok: true, tenantId: b.tenantId, updatedKeys: count, status: b.status || "PAYMENT_DUE" });
 });
 
-const mcpLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120, name: "MCP Protocol Gateway" });
-const trackingLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120, name: "Tracking Gateway" });
+const mcpLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 600, name: "MCP Protocol Gateway" });
+const trackingLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 180, name: "Tracking Gateway" });
 const publicDemoLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 10, name: "Public Fraud Demo" });
 
 /**
