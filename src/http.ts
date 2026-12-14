@@ -201,6 +201,7 @@ export function keysFromRequest(req: Request): EnvSource {
 }
 
 export const app: Express = express();
+app.disable("x-powered-by");
 app.set("trust proxy", 1);
 app.use(express.json({
   limit: "1mb",
@@ -251,6 +252,9 @@ app.use((req, res, next) => {
     "Content-Type, Accept, Authorization, mcp-session-id, mcp-protocol-version, x-aura-signature, x-steadfast-signature, x-pathao-signature, x-redx-signature, x-paperfly-signature, x-webhook-secret, x-steadfast-api-key, x-steadfast-secret-key, x-pathao-client-id, x-pathao-client-secret, x-pathao-username, x-pathao-password, x-pathao-store-id, x-redx-api-token, x-redx-pickup-store-id, x-paperfly-api-key, x-paperfly-username, x-paperfly-password, x-paperfly-store-name, x-google-maps-key"
   );
   res.header("Access-Control-Expose-Headers", "mcp-session-id, WWW-Authenticate");
+  res.header("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  res.header("X-Frame-Options", "SAMEORIGIN");
+  res.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   res.header("Referrer-Policy", "no-referrer");
   res.header("X-Content-Type-Options", "nosniff");
   if (req.method === "OPTIONS") {
@@ -294,6 +298,19 @@ app.use((req, res, next) => {
 // Static assets (official logo, favicons, branding) & agent MCP configs
 app.use("/assets", express.static(ASSETS_DIR, { maxAge: "7d" }));
 app.use("/configs", express.static(CONFIGS_DIR, { maxAge: "1d" }));
+app.get("/.well-known/security.txt", (_req, res) => {
+  res.type("text/plain; charset=utf-8").send(
+    [
+      "Contact: mailto:ceo@auraajenticai.cloud",
+      "Contact: mailto:hello@auraajenticai.cloud",
+      "Expires: 2027-12-31T23:59:59.000Z",
+      "Preferred-Languages: en, bn",
+      "Canonical: https://courier.auraajenticai.cloud/.well-known/security.txt",
+      "Policy: https://auraajenticai.cloud/security",
+      "",
+    ].join("\n")
+  );
+});
 app.get("/favicon.ico", (_req, res) => {
   res.sendFile(path.join(ASSETS_DIR, "courier-logo.jpg"), (err) => {
     if (err && !res.headersSent) res.status(204).end();
