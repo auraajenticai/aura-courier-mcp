@@ -171,6 +171,7 @@ export function keysFromRequest(req) {
     };
 }
 export const app = express();
+app.disable("x-powered-by");
 app.set("trust proxy", 1);
 app.use(express.json({
     limit: "1mb",
@@ -209,6 +210,9 @@ app.use((req, res, next) => {
     res.header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS, HEAD, PATCH, PUT");
     res.header("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization, mcp-session-id, mcp-protocol-version, x-aura-signature, x-steadfast-signature, x-pathao-signature, x-redx-signature, x-paperfly-signature, x-webhook-secret, x-steadfast-api-key, x-steadfast-secret-key, x-pathao-client-id, x-pathao-client-secret, x-pathao-username, x-pathao-password, x-pathao-store-id, x-redx-api-token, x-redx-pickup-store-id, x-paperfly-api-key, x-paperfly-username, x-paperfly-password, x-paperfly-store-name, x-google-maps-key");
     res.header("Access-Control-Expose-Headers", "mcp-session-id, WWW-Authenticate");
+    res.header("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    res.header("X-Frame-Options", "SAMEORIGIN");
+    res.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     res.header("Referrer-Policy", "no-referrer");
     res.header("X-Content-Type-Options", "nosniff");
     if (req.method === "OPTIONS") {
@@ -246,6 +250,17 @@ app.use((req, res, next) => {
 // Static assets (official logo, favicons, branding) & agent MCP configs
 app.use("/assets", express.static(ASSETS_DIR, { maxAge: "7d" }));
 app.use("/configs", express.static(CONFIGS_DIR, { maxAge: "1d" }));
+app.get("/.well-known/security.txt", (_req, res) => {
+    res.type("text/plain; charset=utf-8").send([
+        "Contact: mailto:ceo@auraajenticai.cloud",
+        "Contact: mailto:hello@auraajenticai.cloud",
+        "Expires: 2027-12-31T23:59:59.000Z",
+        "Preferred-Languages: en, bn",
+        "Canonical: https://courier.auraajenticai.cloud/.well-known/security.txt",
+        "Policy: https://auraajenticai.cloud/security",
+        "",
+    ].join("\n"));
+});
 app.get("/favicon.ico", (_req, res) => {
     res.sendFile(path.join(ASSETS_DIR, "courier-logo.jpg"), (err) => {
         if (err && !res.headersSent)
@@ -297,8 +312,8 @@ app.post("/admin/tokens/revoke", async (req, res) => {
     const count = await setTenantDynamicKeyStatus(String(b.tenantId), String(b.status || "PAYMENT_DUE"));
     return res.json({ ok: true, tenantId: b.tenantId, updatedKeys: count, status: b.status || "PAYMENT_DUE" });
 });
-const mcpLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120, name: "MCP Protocol Gateway" });
-const trackingLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120, name: "Tracking Gateway" });
+const mcpLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 600, name: "MCP Protocol Gateway" });
+const trackingLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 180, name: "Tracking Gateway" });
 const publicDemoLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 10, name: "Public Fraud Demo" });
 const sessions = new Map();
 const sseSessions = new Map();
@@ -755,8 +770,18 @@ app.get("/track/:code", trackingLimiter, async (req, res) => {
     const codDisplay = isOwner ? `৳ ${Number(codAmount).toLocaleString()}` : "Protected (Merchant Only)";
     const statusText = trackResult?.status || raw.order_status || (dbParcel?.status ? dbParcel.status.charAt(0).toUpperCase() + dbParcel.status.slice(1) : "Not Found");
     const resolvedCourier = (dbParcel?.courier || courier || "pathao").toLowerCase();
-    const carrierName = resolvedCourier === "pathao" ? "Pathao Express" : (resolvedCourier === "steadfast" ? "Steadfast Courier" : resolvedCourier === "redx" ? "RedX Delivery" : resolvedCourier === "paperfly" ? "Paperfly Go" : resolvedCourier.toUpperCase());
-    const shortLink = raw.short_link || (carrierName.toLowerCase().includes("pathao") ? `https://merchant.pathao.com/tracking?consignment_id=${code}` : (carrierName.toLowerCase().includes("steadfast") ? `https://steadfast.com.bd/t/${code}` : ""));
+    const carrierName = resolvedCourier === "pathao"
+        ? "Pathao Express"
+        : resolvedCourier === "steadfast"
+            ? "Steadfast Courier"
+            : resolvedCourier === "redx"
+                ? "RedX Delivery"
+                : resolvedCourier === "paperfly"
+                    ? "Paperfly Go"
+                    : resolvedCourier === "carrybee"
+                        ? "Carrybee Express"
+                        : resolvedCourier.toUpperCase();
+    const shortLink = raw.short_link || (carrierName.toLowerCase().includes("pathao") ? `https://merchant.pathao.com/tracking?consignment_id=${code}` : (carrierName.toLowerCase().includes("steadfast") ? `https://steadfast.com.bd/t/${code}` : (carrierName.toLowerCase().includes("carrybee") ? `https://carrybee.com/track/${code}` : "")));
     const updatedAt = raw.order_status_updated_at || raw.updated_at || trackResult?.updated_at || (dbParcel?.updated_at ? new Date(dbParcel.updated_at).toLocaleString("en-GB") : new Date().toLocaleString());
     const isDelivered = String(statusText).toLowerCase().includes("deliv");
     const isAtHub = String(statusText).toLowerCase().includes("hub");

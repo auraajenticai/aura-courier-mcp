@@ -10,6 +10,10 @@ export class PathaoAdapter {
     baseUrl;
     accessToken = null;
     tokenExpiresAt = 0;
+    // Process-wide shared token cache + single-flight lock across stateless MCP requests so concurrent
+    // Risk Shield scans never hammer /issue-token or invalidate each other's active Pathao bearer token.
+    static sharedTokens = new Map();
+    static inflightTokens = new Map();
     // In-memory caches for fast sub-second routing
     cityCache = null;
     zoneCache = new Map();
@@ -25,24 +29,61 @@ export class PathaoAdapter {
     isConfigured() {
         return Boolean(this.clientId && this.clientSecret);
     }
-    async getAuthToken() {
-        const now = Date.now();
-        if (this.accessToken && this.tokenExpiresAt > now + 60000) {
-            return this.accessToken;
-        }
-        const response = await axios.post(`${this.baseUrl}/aladdin/api/v1/issue-token`, {
-            client_id: this.clientId,
-            client_secret: this.clientSecret,
-            username: this.username,
-            password: this.password,
-            grant_type: "password",
-        }, { timeout: 12000, maxRedirects: 0 });
-        this.accessToken = response.data.access_token;
-        this.tokenExpiresAt = now + (response.data.expires_in || 3600) * 1000;
-        return this.accessToken;
+    tokenCacheKey() {
+        return `${this.baseUrl}|${this.clientId}|${this.username}`;
     }
-    async getClient() {
-        const token = await this.getAuthToken();
+    invalidateAuthToken() {
+        this.accessToken = null;
+        this.tokenExpiresAt = 0;
+        PathaoAdapter.sharedTokens.delete(this.tokenCacheKey());
+    }
+    async getAuthToken(forceRefresh = false) {
+        const now = Date.now();
+        const key = this.tokenCacheKey();
+        if (!forceRefresh) {
+            if (this.accessToken && this.tokenExpiresAt > now + 60000) {
+                return this.accessToken;
+            }
+            const shared = PathaoAdapter.sharedTokens.get(key);
+            if (shared && shared.expiresAt > now + 60000) {
+                this.accessToken = shared.token;
+                this.tokenExpiresAt = shared.expiresAt;
+                return shared.token;
+            }
+        }
+        else {
+            this.invalidateAuthToken();
+        }
+        const existing = PathaoAdapter.inflightTokens.get(key);
+        if (existing)
+            return existing;
+        const reqPromise = (async () => {
+            try {
+                const response = await axios.post(`${this.baseUrl}/aladdin/api/v1/issue-token`, {
+                    client_id: this.clientId,
+                    client_secret: this.clientSecret,
+                    username: this.username,
+                    password: this.password,
+                    grant_type: "password",
+                }, { timeout: 12000, maxRedirects: 0 });
+                const token = String(response.data?.access_token || "");
+                if (!token)
+                    throw new Error("Pathao issue-token returned empty access_token");
+                const expiresAt = Date.now() + Math.max(300, Number(response.data?.expires_in || 3600)) * 1000;
+                this.accessToken = token;
+                this.tokenExpiresAt = expiresAt;
+                PathaoAdapter.sharedTokens.set(key, { token, expiresAt });
+                return token;
+            }
+            finally {
+                PathaoAdapter.inflightTokens.delete(key);
+            }
+        })();
+        PathaoAdapter.inflightTokens.set(key, reqPromise);
+        return reqPromise;
+    }
+    async getClient(forceRefresh = false) {
+        const token = await this.getAuthToken(forceRefresh);
         return axios.create({
             baseURL: this.baseUrl,
             headers: {
@@ -288,9 +329,28 @@ export class PathaoAdapter {
             });
         }
         const cleanPhone = phone.replace(/\D/g, "").replace(/^88/, "");
-        const client = await this.getClient();
-        const response = await client.post("/aladdin/api/v1/user/success", { phone: cleanPhone });
-        return response.data;
+        let lastErr = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+                const client = await this.getClient(attempt > 0);
+                const response = await client.post("/aladdin/api/v1/user/success", { phone: cleanPhone });
+                return response.data;
+            }
+            catch (err) {
+                lastErr = err;
+                const status = Number(err?.response?.status || 0);
+                const isAuth = status === 401 || status === 403;
+                const isTransient = isAuth || status === 429 || status >= 500 || !status;
+                if (isAuth)
+                    this.invalidateAuthToken();
+                if (attempt === 0 && isTransient) {
+                    await new Promise((r) => setTimeout(r, isAuth ? 150 : 450));
+                    continue;
+                }
+                throw err;
+            }
+        }
+        throw lastErr;
     }
     async getLocations(cityName) {
         const client = await this.getClient();

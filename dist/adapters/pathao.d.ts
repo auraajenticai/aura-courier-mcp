@@ -10,11 +10,15 @@ export declare class PathaoAdapter implements CourierAdapter {
     private baseUrl;
     private accessToken;
     private tokenExpiresAt;
+    private static sharedTokens;
+    private static inflightTokens;
     private cityCache;
     private zoneCache;
     private areaCache;
     constructor(clientId: string, clientSecret: string, username: string, password: string, storeId?: string, baseUrl?: string);
     isConfigured(): boolean;
+    private tokenCacheKey;
+    private invalidateAuthToken;
     private getAuthToken;
     private getClient;
     /**

@@ -354,7 +354,7 @@ export class FraudRiskEngine {
                         total_delivered: null,
                         total_cancelled: null,
                         success_rate: null,
-                        note: "No prior RedX record",
+                        note: "RedX history lookup not set up (no RedX login) — not queried",
                     };
                 }
                 return {
@@ -398,7 +398,7 @@ export class FraudRiskEngine {
                         total_delivered: null,
                         total_cancelled: null,
                         success_rate: null,
-                        note: "No prior Paperfly record",
+                        note: "Paperfly history lookup not set up (no Paperfly login) — not queried",
                     };
                 }
                 return {
