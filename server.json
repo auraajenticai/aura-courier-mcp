@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.auraajenticai/aura-courier-mcp",
   "title": "Aura Courier MCP",
-  "description": "Bangladesh courier connector: Steadfast, Pathao, RedX, Paperfly normalized delivery and tracking.",
+  "description": "Bangladesh courier connector: Steadfast, Pathao, RedX, Paperfly, Carrybee normalized delivery and tracking.",
   "version": "2.7.6",
   "websiteUrl": "https://courier.auraajenticai.cloud",
   "repository": {

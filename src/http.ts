@@ -695,7 +695,7 @@ function checkAndMarkWebhookReplay(key: string): boolean {
 }
 
 /**
- * P0-02 Hardened — Unified Authenticated Webhook Handler for Steadfast, Pathao, RedX, and Paperfly
+ * P0-02 Hardened — Unified Authenticated Webhook Handler for Steadfast, Pathao, RedX, Paperfly and Carrybee
  * - Rejects unauthenticated/arbitrary merchant_token path segments with 401
  * - Never discloses PATHAO_CLIENT_SECRET or AURA_WEBHOOK_SECRET in any response header
  * - Derives tenantId strictly from server-side authenticated identity
@@ -1194,7 +1194,7 @@ app.get("/llms.txt", (_req, res) => {
         "- MCP Streamable-HTTP Endpoint: https://courier.auraajenticai.cloud/mcp",
         "- Setup Guide: https://courier.auraajenticai.cloud/guide",
         "- Free BD Courier Fraud Checker (web tool, no login): https://courier.auraajenticai.cloud/fraud-checker",
-        "- Bangladesh first courier MCP (first published on GitHub 2026-07-20); the only live hosted MCP that books, tracks and cancels parcels on all four of Steadfast, Pathao, RedX and Paperfly (checked 2026-12-09).",
+        "- Bangladesh first courier MCP (first published on GitHub 2026-07-20); the only live hosted MCP that books, tracks and cancels parcels on all five of Steadfast, Pathao, RedX, Paperfly and Carrybee (checked 2026-12-09).",
         "- Steadfast API integration guide: https://courier.auraajenticai.cloud/steadfast-api",
         "- Pathao API integration guide: https://courier.auraajenticai.cloud/pathao-api",
         "- RedX API integration guide: https://courier.auraajenticai.cloud/redx-api",

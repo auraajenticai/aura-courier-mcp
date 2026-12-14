@@ -48,7 +48,7 @@ graph TD
     end
 ```
 
-1. **Carrier-Agnostic Multi-Routing**: Unifies Steadfast, Pathao, RedX, and Paperfly into a single normalized interface.
+1. **Carrier-Agnostic Multi-Routing**: Unifies Steadfast, Pathao, RedX, Paperfly and Carrybee into a single normalized interface.
 2. **Zero Mock Data Policy**: Every single metric, delivery status, tariff calculation, and fraud score is computed against live carrier databases or authentic mathematical models.
 3. **Spatial Hierarchy Resolver**: Resolves street addresses into precise administrative hierarchies (City → Zone → Area) eliminating HTTP 422 errors.
 4. **Automated NDR & Dispute Suite**: Resolves failed courier deliveries via automated customer WhatsApp re-engagement and carrier operational hold tickets.
@@ -127,7 +127,7 @@ Aura Courier MCP exports 13 tools conforming to the MCP Specification (`2025-03-
 * **Response**: Array of providers with `is_configured: true/false`.
 
 ### 2. `create_parcel`
-* **Purpose**: Dispatch a real parcel through Steadfast, Pathao, RedX, Paperfly, or `auto` smart routing.
+* **Purpose**: Dispatch a real parcel through Steadfast, Pathao, RedX, Paperfly, Carrybee, or `auto` smart routing.
 * **Input Schema**:
   ```json
   {
