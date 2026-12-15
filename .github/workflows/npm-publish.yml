@@ -1,4 +1,5 @@
-# Publishes to npm via npm Trusted Publishing (OIDC) — no npm token, no OTP.
+# Publishes to npm via npm Trusted Publishing (OIDC) — no npm token, no OTP —
+# then (on a v* tag) publishes server.json to the official MCP Registry via GitHub OIDC.
 # The trusted publisher (org auraajenticai, repo aura-courier-mcp, workflow npm-publish.yml)
 # must be registered once in the npm package settings.
 name: npm publish
@@ -23,3 +24,6 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm publish --provenance --access public
+      - name: Publish server.json to the official MCP Registry (GitHub OIDC)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: node .github/scripts/mcp-registry-publish.mjs

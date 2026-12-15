@@ -11,6 +11,6 @@ function readPackageVersion() {
     catch {
         // Fallback if package.json is unavailable at runtime
     }
-    return "2.7.9";
+    return "2.7.10";
 }
 export const APP_VERSION = readPackageVersion();

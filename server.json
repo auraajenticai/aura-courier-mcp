@@ -3,8 +3,24 @@
   "name": "io.github.auraajenticai/aura-courier-mcp",
   "title": "Aura Courier MCP",
   "description": "Bangladesh courier MCP: Steadfast, Pathao, RedX, Paperfly, Carrybee booking + COD fraud check",
-  "version": "2.7.9",
+  "version": "2.7.10",
   "websiteUrl": "https://courier.auraajenticai.cloud",
+  "icons": [
+    {
+      "src": "https://courier.auraajenticai.cloud/assets/logo.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    },
+    {
+      "src": "https://courier.auraajenticai.cloud/assets/courier-logo.jpg",
+      "mimeType": "image/jpeg",
+      "sizes": [
+        "730x705"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/auraajenticai/aura-courier-mcp",
     "source": "github"
@@ -19,7 +35,7 @@
     {
       "registryType": "npm",
       "identifier": "aura-courier-mcp",
-      "version": "2.7.9",
+      "version": "2.7.10",
       "transport": {
         "type": "stdio"
       },

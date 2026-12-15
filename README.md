@@ -1,10 +1,10 @@
-# 🚚 AURA COURIER MCP v2.7.9 — THE ENTERPRISE LOGISTICS MASTER MANUAL
+# 🚚 AURA COURIER MCP v2.7.10 — THE ENTERPRISE LOGISTICS MASTER MANUAL
 ### Universal Multi-Carrier Logistics Engine, Spatial Intelligence Hub & Zero-Risk COD Gateway
 **Published by Aura Agentic AI · Architected with DeepMind Principles & Google Maps Platform**
 
 [![Google Cloud Partner Advantage](https://img.shields.io/badge/Google_Cloud_Partner-Aura_Ajentic_AI-4285F4?logo=google-cloud&logoColor=white)](https://cloud.google.com/find-a-partner/partner/aura-ajentic-ai)
 [![auraajenticai/aura-courier-mcp MCP server](https://glama.ai/mcp/servers/auraajenticai/aura-courier-mcp/badges/score.svg)](https://glama.ai/mcp/servers/auraajenticai/aura-courier-mcp)
-[![Antigravity Plugin](https://img.shields.io/badge/Antigravity_Plugin-v2.7.9-0676FF?logo=google&logoColor=white)](plugin.json)
+[![Antigravity Plugin](https://img.shields.io/badge/Antigravity_Plugin-v2.7.10-0676FF?logo=google&logoColor=white)](plugin.json)
 [![User Guide BN/EN](https://img.shields.io/badge/User_Guide-বাংলা_%26_English-f59e0b)](https://courier.auraajenticai.cloud/guide)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Status](https://img.shields.io/badge/Status-Production%20Active-success.svg)](https://courier.auraajenticai.cloud)
@@ -24,7 +24,7 @@
 ### Core Architectural Pillars
 ```mermaid
 graph TD
-    AI[AI Agent / Vertex AI / Dashboard] -->|Streamable-HTTP / MCP| MCP[Aura Courier MCP Server v2.7.9]
+    AI[AI Agent / Vertex AI / Dashboard] -->|Streamable-HTTP / MCP| MCP[Aura Courier MCP Server v2.7.10]
     
     subgraph "Intelligent Logic Engines"
         MCP --> ROUTER[Multi-Carrier Smart Router]
@@ -287,7 +287,7 @@ Add this configuration block to your client settings (`claude_desktop_config.jso
   "mcpServers": {
     "aura-courier": {
       "command": "npx",
-      "args": ["-y", "aura-courier-mcp@2.7.9"],
+      "args": ["-y", "aura-courier-mcp@2.7.10"],
       "env": {
         "PORT": "8080",
         "GOOGLE_MAPS_API_KEY": "<GOOGLE_MAPS_API_KEY>",
@@ -349,6 +349,7 @@ Bundles the complete `courier-ops` skill (13 tools), `rules/COURIER_RULES.md` (s
 
 ## 9. Version History & Glama TDQS 5.0 Audit Log
 
+* **v2.7.10 (Dec 15, 2026)**: MCP Registry icons; tagged releases publish to npm and the MCP Registry automatically.
 * **v2.7.9 (Dec 15, 2026)**: npm package published through GitHub Trusted Publishing; MCP Registry entry now points to the matching npm version.
 * **v2.7.8 (Dec 15, 2026)**:
   - **Geocoding fix**: the thana written in the address now wins over Google's nearest-area guess (Bosila/Mohammadpur no longer resolves to Hazaribag); district/division normalised to English. Response shape unchanged.
