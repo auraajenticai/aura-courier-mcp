@@ -58,3 +58,16 @@ test("Fraud engine: Carrybee row is present and honest when no merchant login is
   assert.equal(cb.status, "API_CONNECTED");
   assert.equal(cb.total_parcels, null);
 });
+
+test("Fraud engine: Carrybee merchant fraud reports escalate risk and warn (never fake parcel totals)", async () => {
+  const F = FraudRiskEngine;
+  const base = { risk_level: "LOW", recommendation: "ok", data_sources: [], total_parcels: 5, courier_breakdown: [{ courier: "carrybee", status: "LIVE", total_parcels: null, fraud_reports: 1 }] };
+  const one = F.applyCarrybeeFraudReports(base);
+  assert.equal(one.risk_level, "MEDIUM");
+  assert.match(one.recommendation, /Carrybee/);
+  assert.equal(one.total_parcels, 5);
+  const many = F.applyCarrybeeFraudReports({ ...base, courier_breakdown: [{ courier: "carrybee", status: "LIVE", fraud_reports: 3 }] });
+  assert.equal(many.risk_level, "HIGH");
+  const none = F.applyCarrybeeFraudReports({ ...base, courier_breakdown: [{ courier: "carrybee", status: "LIVE", fraud_reports: 0 }] });
+  assert.equal(none.risk_level, "LOW");
+});

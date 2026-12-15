@@ -188,15 +188,15 @@ export class FraudRiskEngine {
   }
 
   /**
-   * Carrybee customer history — the same endpoint the Carrybee merchant panel uses
-   * (POST api-merchant.carrybee.com/api/v2/login {phone:"+88…", password} -> data.accessToken;
-   *  GET  api-merchant.carrybee.com/api/v2/businesses/{business_id}/fraud-check/{phone} -> data.total_order, data.cancelled_order).
-   * Needs the merchant-panel login (CARRYBEE_MERCHANT_PHONE / CARRYBEE_MERCHANT_PASSWORD); business_id comes from
-   * CARRYBEE_BUSINESS_ID or the account's own /api/v2/stores. Returns null on any failure — never a guess.
+   * Carrybee nationwide fraud-report count — the same lookup the Carrybee merchant panel's
+   * "Fraud Checker" uses: POST api-merchant.carrybee.com/api/v2/login {phone:"+88…", password} -> data.accessToken,
+   * then GET api-merchant.carrybee.com/api/v2/fraud-check/{phone} -> data.count (how many merchants reported this number).
+   * Carrybee does NOT expose delivered/cancelled totals here, so this never feeds the parcel totals.
+   * Needs CARRYBEE_MERCHANT_PHONE / CARRYBEE_MERCHANT_PASSWORD. Returns null on any failure — never a guess.
    */
-  private static async checkCarrybeeNationwide(cleanPhone: string, loginPhone: string, password: string, businessId: string): Promise<{ total: number; delivered: number; cancelled: number } | null> {
+  private static async checkCarrybeeFraudReports(cleanPhone: string, loginPhone: string, password: string): Promise<{ reports: number } | null> {
     const normLogin = loginPhone.replace(/\D/g, "").replace(/^88/, "");
-    if (!/^01[3-9]\d{8}$/.test(normLogin) || !password || !/^\d+$/.test(businessId)) return null;
+    if (!/^01[3-9]\d{8}$/.test(normLogin) || !password) return null;
     const cacheKey = "cb:" + normLogin;
     const now = Date.now();
     const cached = redxWebTokenCache.get(cacheKey);
@@ -212,18 +212,16 @@ export class FraudRiskEngine {
       redxWebTokenCache.set(cacheKey, { token: accessToken, expiresAt: now + 45 * 60 * 1000 });
     }
     const res = await axios.get(
-      `https://api-merchant.carrybee.com/api/v2/businesses/${businessId}/fraud-check/${encodeURIComponent(cleanPhone)}`,
+      `https://api-merchant.carrybee.com/api/v2/fraud-check/${encodeURIComponent(cleanPhone)}`,
       { timeout: 8000, maxRedirects: 0, validateStatus: () => true, headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" } }
     );
     if (res.status === 401) {
       redxWebTokenCache.delete(cacheKey);
       return null;
     }
-    const d = res.data?.data;
-    if (res.status !== 200 || res.data?.error || !d) return null;
-    const total = Math.max(0, Number(d.total_order ?? 0));
-    const cancelled = Math.max(0, Math.min(total, Number(d.cancelled_order ?? 0)));
-    return { total, delivered: Math.max(0, total - cancelled), cancelled };
+    const count = Number(res.data?.data?.count);
+    if (res.status !== 200 || res.data?.error || !Number.isFinite(count)) return null;
+    return { reports: Math.max(0, Math.floor(count)) };
   }
 
   /**
@@ -233,6 +231,29 @@ export class FraudRiskEngine {
    * Strictly Zero Mock Data: non-queried or zero-record carrier APIs return `null` counts with clean SaaS status.
    */
   public static async evaluateRisk(
+    phoneNumber: string,
+    steadfastAdapter?: SteadfastAdapter,
+    pathaoAdapter?: PathaoAdapter,
+    config?: CourierConfig,
+    dbPool?: any
+  ): Promise<FraudRiskScoreResponse> {
+    const res = await FraudRiskEngine.evaluateRiskCore(phoneNumber, steadfastAdapter, pathaoAdapter, config, dbPool);
+    return FraudRiskEngine.applyCarrybeeFraudReports(res);
+  }
+
+  /** Carrybee fraud reports are a separate signal (merchant reports, not parcel totals): escalate + warn, never fake totals. */
+  private static applyCarrybeeFraudReports(res: FraudRiskScoreResponse): FraudRiskScoreResponse {
+    const cb = (res.courier_breakdown || []).find((b: any) => b.courier === "carrybee" && b.status === "LIVE");
+    const n = Number((cb as any)?.fraud_reports || 0);
+    if (!cb || n <= 0 || res.risk_level === "INVALID_NUMBER") return res;
+    const order = ["NO_HISTORY", "NEW_BUYER", "LOW", "MEDIUM", "MODERATE", "HIGH", "CRITICAL"];
+    const floor = n >= 3 ? "HIGH" : "MEDIUM";
+    const risk_level = order.indexOf(res.risk_level) < order.indexOf(floor) ? (floor as any) : res.risk_level;
+    const warn = `⚠️ Carrybee-তে ${n} জন মার্চেন্ট এই নম্বরকে ফ্রড হিসেবে রিপোর্ট করেছে — অগ্রিম/ফোন কনফার্ম ছাড়া COD পাঠাবেন না। | ⚠️ ${n} merchant fraud report(s) on Carrybee — take advance payment or confirm by call before COD. `;
+    return { ...res, risk_level, recommendation: warn + res.recommendation, data_sources: [...(res.data_sources || []), "carrybee_fraud_reports"] };
+  }
+
+  private static async evaluateRiskCore(
     phoneNumber: string,
     steadfastAdapter?: SteadfastAdapter,
     pathaoAdapter?: PathaoAdapter,
@@ -489,41 +510,44 @@ export class FraudRiskEngine {
         };
       })(),
 
-      // 5. Carrybee Express (merchant-panel customer history)
+      // 5. Carrybee Express (merchant-panel nationwide fraud-report count)
       (async (): Promise<CarrierFraudBreakdownItem> => {
         const cbPhone = config?.carrybee?.merchantPhone || "";
         const cbPass = config?.carrybee?.merchantPassword || "";
-        const cbBiz = config?.carrybee?.businessId || "";
-        if (cbPhone && cbPass && cbBiz) {
+        if (cbPhone && cbPass) {
           let cbErr: any = null;
-          const cbRes = await FraudRiskEngine.checkCarrybeeNationwide(cleanPhone, cbPhone, cbPass, cbBiz).catch((e) => { cbErr = e; return null; });
+          const cbRes = await FraudRiskEngine.checkCarrybeeFraudReports(cleanPhone, cbPhone, cbPass).catch((e) => { cbErr = e; return null; });
           if (cbRes) {
             return {
-              courier: "carrybee" as any,
+              courier: "carrybee",
               courier_name: "Carrybee Express",
               status: "LIVE",
-              total_parcels: cbRes.total,
-              total_delivered: cbRes.delivered,
-              total_cancelled: cbRes.cancelled,
-              success_rate: pct(cbRes.delivered, cbRes.total),
+              total_parcels: null,
+              total_delivered: null,
+              total_cancelled: null,
+              success_rate: null,
+              fraud_reports: cbRes.reports,
+              note: cbRes.reports > 0
+                ? `${cbRes.reports} merchant fraud report(s) on Carrybee (Carrybee shares report counts, not parcel totals)`
+                : "No merchant fraud reports on Carrybee (Carrybee shares report counts, not parcel totals)",
             };
           }
-          return unavailableRow("carrybee" as any, "Carrybee Express", cbErr ? lookupFailureNote("Carrybee", cbErr) : "Carrybee lookup failed just now — not counted");
+          return unavailableRow("carrybee", "Carrybee Express", cbErr ? lookupFailureNote("Carrybee", cbErr) : "Carrybee fraud lookup failed just now — not counted");
         }
         if (config?.carrybee?.enabled) {
           return {
-            courier: "carrybee" as any,
+            courier: "carrybee",
             courier_name: "Carrybee Express",
             status: "API_CONNECTED",
             total_parcels: null,
             total_delivered: null,
             total_cancelled: null,
             success_rate: null,
-            note: "Carrybee history lookup not set up (no Carrybee merchant login) — not queried",
+            note: "Carrybee fraud lookup not set up (no Carrybee merchant login) — not queried",
           };
         }
         return {
-          courier: "carrybee" as any,
+          courier: "carrybee",
           courier_name: "Carrybee Express",
           status: "NOT_CONNECTED",
           total_parcels: null,

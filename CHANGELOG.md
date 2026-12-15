@@ -3,6 +3,10 @@
 ## [Unreleased] - 2026-12-14
 - **Carrybee courier adapter (official merchant API, developers.carrybee.com)**: `create_parcel`, `track_parcel`, `cancel_parcel` and `get_balance` accept `carrybee`. Auth = `Client-ID` / `Client-Secret` / `Client-Context` (BYOK headers `x-carrybee-client-id`, `x-carrybee-client-secret`, `x-carrybee-client-context`, optional `x-carrybee-store-id`). The delivery address is auto-resolved to Carrybee city/zone through `/api/v2/address-details`; weight is sent in grams (1..25000). Carrybee is explicit-only (not in the auto cascades) and has no invented tariff: it publishes no rate card, so quotes say "rate not published" and balance is `UNSUPPORTED_BY_PROVIDER`. Failures before any order is sent (no pickup store, store lookup, unresolvable address) are marked `pre_booking`, so they never park the invoice in UNKNOWN_PENDING_RECONCILIATION.
 
+## [2.7.8] - 2026-12-15
+- **Carrybee fraud check is live:** uses the Carrybee merchant panel's own Fraud Checker (`/api/v2/fraud-check/{phone}`), which returns how many merchants reported the number. It is shown as `fraud_reports` on the Carrybee row (never as fake parcel totals); 1–2 reports raise risk to at least MEDIUM, 3+ to HIGH, with a BN/EN warning.
+- 67/67 tests.
+
 ## [2.7.7] - 2026-12-15
 - **Carrybee is now a full 5th courier everywhere:**
   - **Live rate quote** in `compare_courier_rates`: priced by Carrybee's own rate engine (the endpoint behind carrybee.com/calculator), origin = the merchant's default pickup store, destination resolved by Carrybee's address API. Verified: Dhaka→Chattogram 1 kg ৳135 from our store zone, 5 kg ৳220.

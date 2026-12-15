@@ -7,13 +7,13 @@ export declare class FraudRiskEngine {
     private static checkRedxNationwide;
     private static checkPaperflySmartCheck;
     /**
-     * Carrybee customer history — the same endpoint the Carrybee merchant panel uses
-     * (POST api-merchant.carrybee.com/api/v2/login {phone:"+88…", password} -> data.accessToken;
-     *  GET  api-merchant.carrybee.com/api/v2/businesses/{business_id}/fraud-check/{phone} -> data.total_order, data.cancelled_order).
-     * Needs the merchant-panel login (CARRYBEE_MERCHANT_PHONE / CARRYBEE_MERCHANT_PASSWORD); business_id comes from
-     * CARRYBEE_BUSINESS_ID or the account's own /api/v2/stores. Returns null on any failure — never a guess.
+     * Carrybee nationwide fraud-report count — the same lookup the Carrybee merchant panel's
+     * "Fraud Checker" uses: POST api-merchant.carrybee.com/api/v2/login {phone:"+88…", password} -> data.accessToken,
+     * then GET api-merchant.carrybee.com/api/v2/fraud-check/{phone} -> data.count (how many merchants reported this number).
+     * Carrybee does NOT expose delivered/cancelled totals here, so this never feeds the parcel totals.
+     * Needs CARRYBEE_MERCHANT_PHONE / CARRYBEE_MERCHANT_PASSWORD. Returns null on any failure — never a guess.
      */
-    private static checkCarrybeeNationwide;
+    private static checkCarrybeeFraudReports;
     /**
      * Real-Time Official 5-Courier Fraud & Delivery Risk Evaluation (v2.7.7)
      * Executes parallel live lookups across Aura Courier MCP's 5 official carriers:
@@ -21,4 +21,7 @@ export declare class FraudRiskEngine {
      * Strictly Zero Mock Data: non-queried or zero-record carrier APIs return `null` counts with clean SaaS status.
      */
     static evaluateRisk(phoneNumber: string, steadfastAdapter?: SteadfastAdapter, pathaoAdapter?: PathaoAdapter, config?: CourierConfig, dbPool?: any): Promise<FraudRiskScoreResponse>;
+    /** Carrybee fraud reports are a separate signal (merchant reports, not parcel totals): escalate + warn, never fake totals. */
+    private static applyCarrybeeFraudReports;
+    private static evaluateRiskCore;
 }

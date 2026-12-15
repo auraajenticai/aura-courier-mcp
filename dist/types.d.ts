@@ -74,6 +74,8 @@ export interface CarrierFraudBreakdownItem {
     total_delivered: number | null;
     total_cancelled: number | null;
     success_rate: number | null;
+    /** Carrybee only: how many merchants reported this number as fraud (not a parcel count). */
+    fraud_reports?: number;
     note?: string;
 }
 export interface FraudRiskScoreResponse {
