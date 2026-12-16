@@ -921,6 +921,16 @@
       .login-btn { padding: 5px 10px; font-size: 12px; }
     }
 
+    /* Header fit between the desktop and mobile-dock layouts: collapse the health pill to its dot, then nav labels to icons (labels stay for screen readers). */
+    @media (max-width: 1100px) {
+      .health-pill span:not(.health-dot) { display: none; }
+      .health-pill { padding: 6px; }
+    }
+    @media (max-width: 900px) {
+      .nav-item span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .nav-links { gap: 12px; }
+    }
+
     @media (max-width: 960px) {
       .hero { grid-template-columns: 1fr; gap: 32px; }
       .hero-title { font-size: 34px; }
