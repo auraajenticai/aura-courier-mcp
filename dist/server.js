@@ -141,7 +141,7 @@ export const TOOLS = [
     },
     {
         name: "calculate_delivery_zone_and_fee",
-        description: "Calculate standard delivery zone (inside_dhaka <=22km ৳80, sub_dhaka 22-45km ৳100, outside_dhaka >45km ৳150), road distance via Google Maps Platform Routes API, structured SLA hours ({min, max}), and applicable COD percentage for a single delivery destination using the unified tariff table (meta.source='static_tariff'). READ-ONLY ESTIMATION TOOL.",
+        description: "Calculate standard delivery zone (inside_dhaka <=22km ৳80, sub_dhaka 22-45km ৳100, outside_dhaka >45km ৳150), road distance via Google Maps Platform Routes API, structured SLA hours ({min, max}), and applicable COD percentage for a single delivery destination using the unified tariff table (meta.source='static_tariff'). READ-ONLY ESTIMATION TOOL. Use for ONE destination when you need the zone, road distance and the standard delivery fee. Do NOT use to choose between couriers (use 'compare_courier_rates').",
         annotations: {
             title: "Calculate Delivery Zone & Fee",
             readOnlyHint: true,
@@ -161,7 +161,7 @@ export const TOOLS = [
     },
     {
         name: "compare_courier_rates",
-        description: "Execute side-by-side tariff, structured SLA ({min, max}), and COD collection fee comparisons across five Bangladeshi couriers (Steadfast, Pathao, RedX, Paperfly from the unified tariff table, plus a LIVE Carrybee quote from Carrybee’s own rate engine) for any destination nationwide using the unified tariff table (meta.source='static_tariff'). Evaluates exact parcel weight, declared COD amount, and optimization priority ('cheapest', 'fastest', 'balanced') to select the recommended courier. READ-ONLY CALCULATION ENGINE.",
+        description: "Execute side-by-side tariff, structured SLA ({min, max}), and COD collection fee comparisons across five Bangladeshi couriers (Steadfast, Pathao, RedX, Paperfly from the unified tariff table, plus a LIVE Carrybee quote from Carrybee’s own rate engine) for any destination nationwide using the unified tariff table (meta.source='static_tariff'). Evaluates exact parcel weight, declared COD amount, and optimization priority ('cheapest', 'fastest', 'balanced') to select the recommended courier. READ-ONLY CALCULATION ENGINE. Use when you need to pick a courier by price or speed across all connected couriers. Do NOT use for a single zone/distance estimate (use 'calculate_delivery_zone_and_fee'); it does not book anything (use 'create_parcel').",
         annotations: {
             title: "Compare Multi-Carrier Rates",
             readOnlyHint: true,
