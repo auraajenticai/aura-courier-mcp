@@ -1217,6 +1217,11 @@
       font-size: 11px;
       font-weight: 800;
     }
+    .registry-note {
+      font-size: 11px;
+      color: var(--text-dim);
+      align-self: center;
+    }
     .apache-badge {
       font-size: 11px;
       color: var(--text-dim);
@@ -2185,9 +2190,18 @@
               <span class="verify-check">✓</span>
               <span data-i18n="glama_badge">Verified on Glama.ai Registry</span>
             </a>
-            <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.auraajenticai/aura-courier-mcp" target="_blank" rel="noopener" class="glama-verify-badge">
+            <span class="registry-note" data-i18n="registry_note">Published on the Official MCP Registry — namespace verified:</span>
+            <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.auraajenticai/aura-courier-mcp" target="_blank" rel="noopener" class="glama-verify-badge" title="io.github.auraajenticai/aura-courier-mcp">
               <span class="verify-check">✓</span>
-              <span data-i18n="registry_badge">Listed on the Official MCP Registry</span>
+              <span data-i18n="registry_courier">Aura Courier MCP</span>
+            </a>
+            <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=cloud.auraajenticai/aura-client-crm-mcp" target="_blank" rel="noopener" class="glama-verify-badge" title="cloud.auraajenticai/aura-client-crm-mcp">
+              <span class="verify-check">✓</span>
+              <span data-i18n="registry_crm">Aura Client CRM MCP</span>
+            </a>
+            <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.khondokartowsif171/fahi-videos-mcp" target="_blank" rel="noopener" class="glama-verify-badge" title="io.github.khondokartowsif171/fahi-videos-mcp">
+              <span class="verify-check">✓</span>
+              <span data-i18n="registry_fahi">Fahi-Videos MCP</span>
             </a>
             <span class="apache-badge">Apache License 2.0</span>
           </div>
@@ -2377,7 +2391,10 @@
         car_pf: "✔ ইউনিয়ন পর্যায় ডোরস্টেপ",
         car_cb: "✔ বুকিং · ট্র্যাকিং · ক্যানসেল",
         glama_badge: "Glama.ai রেজিস্ট্রিতে ভেরিফাইড",
-        registry_badge: "অফিসিয়াল MCP রেজিস্ট্রিতে তালিকাভুক্ত",
+        registry_note: "অফিসিয়াল MCP রেজিস্ট্রিতে প্রকাশিত — নেমস্পেস ভেরিফাইড:",
+        registry_courier: "Aura Courier MCP",
+        registry_crm: "Aura Client CRM MCP",
+        registry_fahi: "Fahi-Videos MCP",
         t10_desc: "যেকোনো কুরিয়ারে বুক করা পার্সেল ক্যানসেলেশন রিকোয়েস্ট পাঠান বা স্বয়ংক্রিয় বাতিল করুন।",
         t11_desc: "ইন-ট্রানজিট পার্সেলের ডেলিভারি নোট, গ্রাহকের ফোন নম্বর বা সিওডি টাকার পরিমাণ আপডেট করুন।",
         t12_desc: "এক ক্লিকে ১০০টি পর্যন্ত পার্সেল ব্যাচ বুকিং বা ভ্যালিডেশন করুন উইথ আইসোলেটেড এরর হ্যান্ডলিং।",
@@ -2448,7 +2465,10 @@
         car_pf: "✔ Union-Level Doorstep Delivery",
         car_cb: "✔ Book · Track · Cancel",
         glama_badge: "Verified on Glama.ai Registry",
-        registry_badge: "Listed on the Official MCP Registry",
+        registry_note: "Published on the Official MCP Registry — namespace verified:",
+        registry_courier: "Aura Courier MCP",
+        registry_crm: "Aura Client CRM MCP",
+        registry_fahi: "Fahi-Videos MCP",
         t10_desc: "Cancel live booked parcels across Steadfast, Pathao, RedX, or Paperfly via API or portal action.",
         t11_desc: "Update in-transit parcel delivery instructions, customer phone, address, or COD amount.",
         t12_desc: "Validate or dispatch batches of up to 100 parcels in a single call with isolated error handling.",
