@@ -14,7 +14,7 @@ test("Steadfast search limit (429) and a Pathao failure are 'unavailable', not c
   const r = await FraudRiskEngine.evaluateRisk("01911877091", sf, pt, {}, ledgerPool);
   const row = (c) => r.courier_breakdown.find((x) => x.courier === c);
   assert.equal(row("steadfast").status, "UPSTREAM_UNAVAILABLE");
-  assert.match(row("steadfast").note, /search limit/);
+  assert.match(row("steadfast").note, /search quota is used up \(30\/30\)/);
   assert.equal(row("pathao").status, "UPSTREAM_UNAVAILABLE");
   assert.match(row("pathao").note, /did not answer in time/);
   assert.equal(row("pathao").total_parcels, null);
@@ -27,4 +27,14 @@ test("a working Pathao answer is still LIVE and counted", async () => {
   const p = r.courier_breakdown.find((x) => x.courier === "pathao");
   assert.deepEqual([p.status, p.total_parcels, p.total_delivered], ["LIVE", 4, 4]);
   assert.equal(r.total_parcels, 4);
+});
+
+test("the courier's own reason is shown: 403 'account inactive' and a Pathao 429 burst", async () => {
+  const sf = fakeAdapter(async () => { const e = new Error("Request failed with status code 403"); e.response = { status: 403, data: { status: 403, message: "Your account is inactive. Please contact support." } }; throw e; });
+  const pt = fakeAdapter(async () => { const e = new Error("Request failed with status code 429"); e.response = { status: 429, data: { message: "Too Many Requests", type: "error", error: { source: "rate-limit", description: "too many request" } } }; throw e; });
+  const r = await FraudRiskEngine.evaluateRisk("01911877091", sf, pt, {}, ledgerPool);
+  const row = (c) => r.courier_breakdown.find((x) => x.courier === c);
+  assert.match(row("steadfast").note, /refused the check \(HTTP 403\): "Your account is inactive\. Please contact support\."/);
+  assert.match(row("pathao").note, /too many requests at once/);
+  assert.doesNotMatch(row("pathao").note, /limit/);
 });

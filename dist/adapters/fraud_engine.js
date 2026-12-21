@@ -15,13 +15,24 @@ function lookupFailureNote(courierName, err) {
     const status = Number(err?.response?.status ?? err?.status ?? err?.details?.status ?? 0);
     const body = err?.response?.data;
     const upstreamMsg = String((body && (body.error || body.message)) || err?.message || "").slice(0, 120);
-    if (status === 429 || /rate limit|maximum allowed searches|too many/i.test(upstreamMsg)) {
-        return `${courierName} search limit reached — not counted, try again later`;
+    // The courier's own words, when it sent some (not axios' generic "Request failed with status code N").
+    const ownWords = body && (body.error || body.message) ? String(body.error || body.message).trim().slice(0, 90) : "";
+    // A fixed search quota on the merchant account (Steadfast: "maximum allowed searches", limit 22).
+    if (/maximum allowed searches|quota/i.test(upstreamMsg)) {
+        const used = body && body.current != null && body.limit != null ? ` (${body.current}/${body.limit})` : "";
+        return `${courierName} account's search quota is used up${used} — not counted`;
+    }
+    // A short-window rate limit (Pathao: 429 "Too Many Requests"); no daily cap, it clears within minutes.
+    if (status === 429 || /rate limit|too many/i.test(upstreamMsg)) {
+        return `${courierName} got too many requests at once — not counted, try again in a minute`;
     }
     if (/timeout|ETIMEDOUT|ECONNABORTED|aborted/i.test(upstreamMsg))
         return `${courierName} did not answer in time — not counted`;
-    if (status === 401 || status === 403)
-        return `${courierName} login was refused (HTTP ${status}) — not counted`;
+    if (status === 401 || status === 403) {
+        return ownWords
+            ? `${courierName} refused the check (HTTP ${status}): "${ownWords}" — not counted`
+            : `${courierName} refused the check (HTTP ${status}) — not counted`;
+    }
     return `${courierName} lookup failed just now${status ? ` (HTTP ${status})` : ""} — not counted`;
 }
 function unavailableRow(courier, courierName, note) {
