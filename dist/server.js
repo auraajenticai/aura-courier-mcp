@@ -81,7 +81,7 @@ export const TOOLS = [
     },
     {
         name: "get_balance",
-        description: "Retrieve live merchant cash-on-delivery (COD) vault balance from Steadfast, or check provider balance support across Pathao, RedX, Paperfly, or all 5 couriers simultaneously. READ-ONLY FINANCIAL INQUIRY: Steadfast returns live 'amount_bdt' and 'status: OK'; Pathao, RedX, and Paperfly return 'amount_bdt: null' and 'status: UNSUPPORTED_BY_PROVIDER' with merchant portal hints because their public APIs do not expose a balance endpoint.",
+        description: "Retrieve live merchant cash-on-delivery (COD) vault balance from Steadfast, or check provider balance support across Pathao, RedX, Paperfly, Carrybee, or all 5 couriers simultaneously. READ-ONLY FINANCIAL INQUIRY: Steadfast returns live 'amount_bdt' and 'status: OK'; Pathao, RedX, Paperfly, and Carrybee return 'amount_bdt: null' and 'status: UNSUPPORTED_BY_PROVIDER' with merchant portal hints because their public APIs do not expose a balance endpoint.",
         annotations: {
             title: "Get Merchant COD Balance",
             readOnlyHint: true,
@@ -95,7 +95,7 @@ export const TOOLS = [
                 courier: {
                     type: "string",
                     enum: ["steadfast", "pathao", "redx", "paperfly", "carrybee", "all"],
-                    description: "Courier provider to check balance telemetry for ('steadfast', 'pathao', 'redx', 'paperfly', or 'all'; default: 'all')",
+                    description: "Courier provider to check balance telemetry for ('steadfast', 'pathao', 'redx', 'paperfly', 'carrybee', or 'all'; default: 'all')",
                 },
             },
             required: [],
@@ -161,7 +161,7 @@ export const TOOLS = [
     },
     {
         name: "compare_courier_rates",
-        description: "Execute side-by-side tariff, structured SLA ({min, max}), and COD collection fee comparisons across five Bangladeshi couriers (Steadfast, Pathao, RedX, Paperfly from the unified tariff table, plus a LIVE Carrybee quote from Carrybee’s own rate engine) for any destination nationwide using the unified tariff table (meta.source='static_tariff'). Evaluates exact parcel weight, declared COD amount, and optimization priority ('cheapest', 'fastest', 'balanced') to select the recommended courier. READ-ONLY CALCULATION ENGINE. Use when you need to pick a courier by price or speed across all connected couriers. Do NOT use for a single zone/distance estimate (use 'calculate_delivery_zone_and_fee'); it does not book anything (use 'create_parcel').",
+        description: "Execute side-by-side tariff, structured SLA ({min, max}), and COD collection fee comparisons across up to five Bangladeshi couriers (Steadfast, Pathao, RedX, Paperfly priced from the unified tariff table; Carrybee publishes no rate card, so it is added only as a LIVE quote from Carrybee’s own rate engine when that API answers) for any destination nationwide using the unified tariff table (meta.source='static_tariff'). Evaluates exact parcel weight, declared COD amount, and optimization priority ('cheapest', 'fastest', 'balanced') to select the recommended courier. READ-ONLY CALCULATION ENGINE. Use when you need to pick a courier by price or speed across all connected couriers. Do NOT use for a single zone/distance estimate (use 'calculate_delivery_zone_and_fee'); it does not book anything (use 'create_parcel').",
         annotations: {
             title: "Compare Multi-Carrier Rates",
             readOnlyHint: true,
@@ -198,7 +198,7 @@ export const TOOLS = [
             type: "object",
             properties: {
                 consignment_id: { type: "string", description: "Existing tracking code or consignment ID to verify and generate NDR drafts for" },
-                courier: { type: "string", enum: ["steadfast", "pathao", "redx", "paperfly"], description: "Courier provider" },
+                courier: { type: "string", enum: ["steadfast", "pathao", "redx", "paperfly", "carrybee"], description: "Courier provider" },
                 issue_type: {
                     type: "string",
                     enum: ["customer_phone_off", "reschedule_requested", "wrong_address", "customer_refused", "fake_attempt"],
@@ -214,7 +214,7 @@ export const TOOLS = [
     },
     {
         name: "cancel_parcel",
-        description: "Cancel an existing parcel consignment across Steadfast, Pathao, RedX, or Paperfly. For carriers with automated cancellation APIs (Pathao, RedX, Paperfly), executes live upstream cancellation immediately. For Steadfast, validates parcel eligibility, marks internal status as CANCEL_REQUESTED, and provides direct portal action links.",
+        description: "Cancel an existing parcel consignment across Steadfast, Pathao, RedX, Paperfly, or Carrybee. For carriers with automated cancellation APIs (Pathao, RedX, Paperfly, Carrybee), executes live upstream cancellation immediately. For Steadfast, validates parcel eligibility, marks internal status as CANCEL_REQUESTED, and provides direct portal action links.",
         annotations: {
             title: "Cancel Parcel Consignment",
             readOnlyHint: false,
@@ -274,7 +274,7 @@ export const TOOLS = [
                     items: {
                         type: "object",
                         properties: {
-                            courier: { type: "string", enum: ["steadfast", "pathao", "redx", "paperfly", "auto"] },
+                            courier: { type: "string", enum: ["steadfast", "pathao", "redx", "paperfly", "carrybee", "auto"] },
                             invoice: { type: "string" },
                             recipient_name: { type: "string" },
                             recipient_phone: { type: "string" },
@@ -297,7 +297,7 @@ export const TOOLS = [
     },
     {
         name: "get_webhook_events",
-        description: "Query verified courier webhook status events received by the server's /webhooks/{steadfast,pathao,redx,paperfly} endpoints. READ-ONLY DIAGNOSTIC TOOL: Filterable by consignment_id and ISO-8601 'since' timestamp.",
+        description: "Query verified courier webhook status events received by the server's /webhooks/{steadfast,pathao,redx,paperfly,carrybee} endpoints. READ-ONLY DIAGNOSTIC TOOL: Filterable by consignment_id and ISO-8601 'since' timestamp.",
         annotations: {
             title: "Query Courier Webhook Events",
             readOnlyHint: true,

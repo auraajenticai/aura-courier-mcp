@@ -45,7 +45,7 @@
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Any",
       "url": "https://courier.auraajenticai.cloud/",
-      "description": "Bangladesh's first courier MCP server (first published 20 July 2026). Book, track and cancel parcels on Steadfast, Pathao, RedX and Paperfly from any AI agent.",
+      "description": "Bangladesh's first courier MCP server (first published 20 July 2026). Book, track and cancel parcels on Steadfast, Pathao, RedX, Paperfly and Carrybee from any AI agent.",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -94,7 +94,7 @@
           "name": "একই সাথে অন্য কুরিয়ারও চালানো যায়?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "যায়। একই MCP সংযোগে Steadfast, Pathao, RedX আর Paperfly চারটাই চলে। compare_courier_rates দিয়ে চার্জ মিলিয়ে দেখা যায়, আর একটা কুরিয়ার না নিলে অন্যটায় পাঠানো যায়।"
+            "text": "যায়। একই MCP সংযোগে Steadfast, Pathao, RedX, Paperfly আর Carrybee পাঁচটাই চলে। compare_courier_rates দিয়ে চার্জ মিলিয়ে দেখা যায়, আর একটা কুরিয়ার না নিলে অন্যটায় পাঠানো যায়।"
           }
         },
         {
@@ -211,8 +211,8 @@
 
     <section class="block first-mcp">
       <h2>বাংলাদেশের প্রথম কুরিয়ার MCP</h2>
-      <p>Aura Courier MCP বাংলাদেশের প্রথম কুরিয়ার MCP সার্ভার (প্রথম প্রকাশ GitHub-এ ২০ জুলাই ২০২৬)। আর এখন পর্যন্ত একমাত্র চালু, হোস্ট করা MCP, যেটা দিয়ে Steadfast, Pathao, RedX আর Paperfly চারটাতেই পার্সেল বুকিং, ট্র্যাকিং আর বাতিল করা যায়।</p>
-      <p class="proof">যাচাই: ৯ ডিসেম্বর ২০২৬ পর্যন্ত npm, GitHub, Glama আর অফিসিয়াল MCP Registry খুঁজে এর আগের কোনো চালু বাংলাদেশি কুরিয়ার MCP পাওয়া যায়নি; চারটা কুরিয়ারে বুকিং করে এমন অন্য কোনো হোস্টেড MCP-ও পাওয়া যায়নি। (Bangladesh's first courier MCP server, first published on GitHub on 20 July 2026.)</p>
+      <p>Aura Courier MCP বাংলাদেশের প্রথম কুরিয়ার MCP সার্ভার (প্রথম প্রকাশ GitHub-এ ২০ জুলাই ২০২৬)। আর এখন পর্যন্ত একমাত্র চালু, হোস্ট করা MCP, যেটা দিয়ে Steadfast, Pathao, RedX, Paperfly আর Carrybee পাঁচটাতেই পার্সেল বুকিং, ট্র্যাকিং আর বাতিল করা যায়।</p>
+      <p class="proof">যাচাই: ৯ ডিসেম্বর ২০২৬ পর্যন্ত npm, GitHub, Glama আর অফিসিয়াল MCP Registry খুঁজে এর আগের কোনো চালু বাংলাদেশি কুরিয়ার MCP পাওয়া যায়নি; পাঁচটা কুরিয়ারে বুকিং করে এমন অন্য কোনো হোস্টেড MCP-ও পাওয়া যায়নি। (Bangladesh's first courier MCP server, first published on GitHub on 20 July 2026.)</p>
     </section>
 
     <section class="block">
@@ -255,7 +255,7 @@
       <h2>প্রশ্ন ও উত্তর</h2>
       <details><summary>Paperfly API কীভাবে ইন্টিগ্রেট করব?</summary><p>Paperfly থেকে পাওয়া paperflykey, মার্চেন্ট ইউজারনেম/পাসওয়ার্ড আর স্টোরের নাম নিন। তারপর Aura Courier MCP-তে (https://courier.auraajenticai.cloud/mcp) হেডার হিসেবে দিন: x-paperfly-api-key, x-paperfly-username, x-paperfly-password, x-paperfly-store-name। আলাদা করে Paperfly-এর API কোড লিখতে হয় না।</p></details>
       <details><summary>Paperfly API দিয়ে পার্সেল ট্র্যাক করা যায়?</summary><p>হ্যাঁ। track_parcel টুলে ট্র্যাকিং কোড দিলে Paperfly-এর আসল স্ট্যাটাস আসে। কাস্টমারকে দেওয়ার জন্য নিজস্ব ট্র্যাকিং লিংকও আছে: https://courier.auraajenticai.cloud/track/&lt;code&gt;।</p></details>
-      <details><summary>একই সাথে অন্য কুরিয়ারও চালানো যায়?</summary><p>যায়। একই MCP সংযোগে Steadfast, Pathao, RedX আর Paperfly চারটাই চলে। compare_courier_rates দিয়ে চার্জ মিলিয়ে দেখা যায়, আর একটা কুরিয়ার না নিলে অন্যটায় পাঠানো যায়।</p></details>
+      <details><summary>একই সাথে অন্য কুরিয়ারও চালানো যায়?</summary><p>যায়। একই MCP সংযোগে Steadfast, Pathao, RedX, Paperfly আর Carrybee পাঁচটাই চলে। compare_courier_rates দিয়ে চার্জ মিলিয়ে দেখা যায়, আর একটা কুরিয়ার না নিলে অন্যটায় পাঠানো যায়।</p></details>
       <details><summary>MCP কী, আর এতে লাভ কী?</summary><p>MCP (Model Context Protocol) হলো AI agent-কে আসল টুল ব্যবহার করতে দেওয়ার খোলা নিয়ম। এতে Claude, ChatGPT, Cursor বা নিজের agent কথায় বললেই Paperfly-এ বুকিং, ট্র্যাকিং, ফ্রড চেক করতে পারে।</p></details>
       <details><summary>খরচ কত?</summary><p>ফ্রি ট্রায়াল আছে, আর কুরিয়ার ফ্রড চেক সবার জন্য ফ্রি: https://courier.auraajenticai.cloud/fraud-checker।</p></details>
     </section>

@@ -384,7 +384,7 @@
       </div>
       <div class="tool-box">
         <div class="tool-name">2. create_parcel</div>
-        <div class="tool-desc">Automated order dispatch with carrier targeting (steadfast, pathao, redx, paperfly) or auto-cascade.</div>
+        <div class="tool-desc">Automated order dispatch with carrier targeting (steadfast, pathao, redx, paperfly, carrybee) or auto-cascade (auto-cascade covers the first four; Carrybee only when named).</div>
         <div class="tool-schema">Input: recipient_name, recipient_phone, recipient_address, cod_amount...</div>
       </div>
       <div class="tool-box">
@@ -414,7 +414,7 @@
       </div>
       <div class="tool-box">
         <div class="tool-name">8. compare_courier_rates</div>
-        <div class="tool-desc">Side-by-side cost and SLA quote comparison across all 5 carriers.</div>
+        <div class="tool-desc">Side-by-side cost and SLA quote comparison across the 4 priced carriers plus a live Carrybee quote when available.</div>
         <div class="tool-schema">Input: destination, weight_kg, cod_amount · Returns: carrier rates</div>
       </div>
       <div class="tool-box">
@@ -424,7 +424,7 @@
       </div>
       <div class="tool-box">
         <div class="tool-name">10. cancel_parcel</div>
-        <div class="tool-desc">Cancel booked parcels or dispatch carrier cancellation requests across Steadfast, Pathao, RedX &amp; Paperfly.</div>
+        <div class="tool-desc">Cancel booked parcels or dispatch carrier cancellation requests across Steadfast, Pathao, RedX, Paperfly &amp; Carrybee.</div>
         <div class="tool-schema">Input: courier, consignment_id, reason? · Returns: cancellation status</div>
       </div>
       <div class="tool-box">
@@ -439,7 +439,7 @@
       </div>
       <div class="tool-box">
         <div class="tool-name">13. get_webhook_events</div>
-        <div class="tool-desc">Retrieve recent real-time carrier webhook events (Pathao, Steadfast, RedX, Paperfly) for parcel status sync.</div>
+        <div class="tool-desc">Retrieve recent real-time carrier webhook events (Pathao, Steadfast, RedX, Paperfly, Carrybee) for parcel status sync.</div>
         <div class="tool-schema">Input: courier?, limit? · Returns: recent normalized webhook events</div>
       </div>
     </div>

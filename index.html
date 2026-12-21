@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Aura Courier MCP — Bangladesh’s First Courier MCP · Steadfast, Pathao, RedX, Paperfly, Carrybee API + Free Fraud Checker</title>
-  <meta name="description" content="বাংলাদেশের প্রথম কুরিয়ার MCP। এক কানেক্টরেই Steadfast, Pathao, RedX, Paperfly পার্সেল বুকিং, ফ্রি ফেইক COD অর্ডার চেক (COD Fraud Shield) ও Google Maps Spatial AI।" />
+  <meta name="description" content="বাংলাদেশের প্রথম কুরিয়ার MCP। এক কানেক্টরেই Steadfast, Pathao, RedX, Paperfly, Carrybee পার্সেল বুকিং, ফ্রি ফেইক COD অর্ডার চেক (COD Fraud Shield) ও Google Maps Spatial AI।" />
   <meta name="keywords" content="bd fraud check, bd courier fraud checker, courier fraud check bangladesh, fake order check bd, Bangladesh Courier MCP, Steadfast API, Pathao Courier API, RedX API, Paperfly API, COD fraud shield Bangladesh, Aura Courier MCP, Bangladesh first courier MCP, courier MCP, steadfast api integration, pathao api integration, redx api, paperfly api, courier tracking bd, multi courier bangladesh" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta name="google-site-verification" content="vEK4vy89hAbckU9sUlqn7mZlMxLjNT--CvuLruocMfQ" />
@@ -57,7 +57,7 @@
         "name": "Which Bangladesh couriers work with Aura Courier MCP?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Aura Courier MCP natively connects Steadfast Courier, Pathao Express, RedX Delivery, and Paperfly Go through a single MCP and HTTP API with unified parcel booking, live tracking, COD balance, and rate comparison."
+          "text": "Aura Courier MCP natively connects Steadfast Courier, Pathao Express, RedX Delivery, Paperfly Go, and Carrybee Express through a single MCP and HTTP API with unified parcel booking, live tracking, COD balance, and rate comparison."
         }
       },
       {
@@ -1629,10 +1629,10 @@
             </div>
           </div>
 
-          <!-- 4-Courier Live Rate Comparison Matrix -->
+          <!-- Live Rate Comparison Matrix: 4 priced from the tariff table; Carrybee is a live quote only -->
           <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:8px;">
             <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--cyan); margin-bottom:8px; display:flex; justify-content:space-between;">
-              <span>4-Courier Comparison (Selected Weight & Destination)</span>
+              <span>Rate Comparison: 4 priced couriers (+ Carrybee live quote)</span>
               <span style="color:var(--text-dim);">COD Fee: 1%</span>
             </div>
             <div id="courier-rate-grid" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
@@ -2469,7 +2469,7 @@
         registry_courier: "Aura Courier MCP",
         registry_crm: "Aura Client CRM MCP",
         registry_fahi: "Fahi-Videos MCP",
-        t10_desc: "Cancel live booked parcels across Steadfast, Pathao, RedX, or Paperfly via API or portal action.",
+        t10_desc: "Cancel live booked parcels across Steadfast, Pathao, RedX, Paperfly, or Carrybee via API or portal action.",
         t11_desc: "Update in-transit parcel delivery instructions, customer phone, address, or COD amount.",
         t12_desc: "Validate or dispatch batches of up to 100 parcels in a single call with isolated error handling.",
         t13_desc: "Inspect recent real-time carrier webhook events (Pathao, Steadfast, RedX, Paperfly, Carrybee) for parcel status sync.",
@@ -2516,6 +2516,7 @@
             "pathao",
             "redx",
             "paperfly",
+            "carrybee",
             "auto"
           ]
         },
@@ -2583,7 +2584,8 @@
             "steadfast",
             "pathao",
             "redx",
-            "paperfly"
+            "paperfly",
+            "carrybee"
           ]
         },
         "consignment_id": {
@@ -2618,6 +2620,7 @@
             "pathao",
             "redx",
             "paperfly",
+            "carrybee",
             "all"
           ]
         }
@@ -2755,7 +2758,8 @@
             "steadfast",
             "pathao",
             "redx",
-            "paperfly"
+            "paperfly",
+            "carrybee"
           ]
         },
         "consignment_id": {
@@ -2795,7 +2799,7 @@
     }
   },
   "cancel_parcel": {
-    "desc": "Cancel an existing parcel consignment across Steadfast, Pathao, RedX, or Paperfly.",
+    "desc": "Cancel an existing parcel consignment across Steadfast, Pathao, RedX, Paperfly, or Carrybee.",
     "schema": {
       "type": "object",
       "properties": {
@@ -2805,7 +2809,8 @@
             "steadfast",
             "pathao",
             "redx",
-            "paperfly"
+            "paperfly",
+            "carrybee"
           ]
         },
         "consignment_id": {
@@ -2845,7 +2850,8 @@
             "steadfast",
             "pathao",
             "redx",
-            "paperfly"
+            "paperfly",
+            "carrybee"
           ]
         },
         "consignment_id": {
@@ -2970,13 +2976,14 @@
     }
   },
   "get_webhook_events": {
-    "desc": "Retrieve recent real-time carrier webhook events received from Pathao, Steadfast, RedX, and Paperfly.",
+    "desc": "Retrieve recent real-time carrier webhook events received from Pathao, Steadfast, RedX, Paperfly, and Carrybee.",
     "schema": {
       "type": "object",
       "properties": {
         "courier": {
           "type": "string",
-          "enum": ["steadfast", "pathao", "redx", "paperfly"],
+          "enum": ["steadfast", "pathao", "redx", "paperfly",
+  "carrybee"],
           "description": "Optional carrier filter"
         },
         "limit": {

@@ -4,7 +4,7 @@ description: >-
   Universal Bangladesh Courier Operations & Logistics Automation. Use this skill when
   booking parcels, tracking consignments, checking merchant COD balances, scanning customer
   fraud/return risk, validating Bangladeshi street addresses, computing zone fees, comparing
-  carrier rates, or resolving NDR delivery issues across Steadfast, Pathao, RedX, and Paperfly.
+  carrier rates, or resolving NDR delivery issues across Steadfast, Pathao, RedX, Paperfly, and Carrybee.
 ---
 
 # Bangladesh Courier Operations & Zero-Risk COD Hub (v2.7.5)
@@ -18,7 +18,7 @@ This skill provides complete operational runbooks, tool execution patterns, and 
 The remote MCP server exposes 13 specialized logistics and spatial intelligence tools (each annotated with MCP `readOnlyHint`, `destructiveHint`, `idempotentHint`, and `openWorldHint`):
 
 ### 1. `list_couriers`
-* **Purpose**: Inspect currently configured carrier credentials (Steadfast, Pathao, RedX, Paperfly) and verify Google Maps Platform spatial routing readiness.
+* **Purpose**: Inspect currently configured carrier credentials (Steadfast, Pathao, RedX, Paperfly, Carrybee) and verify Google Maps Platform spatial routing readiness.
 * **Input Schema**:
   ```json
   {}
@@ -109,7 +109,7 @@ The remote MCP server exposes 13 specialized logistics and spatial intelligence 
 ---
 
 ### 8. `compare_courier_rates`
-* **Purpose**: Side-by-side multi-carrier tariff and SLA comparison engine. Compares base delivery fees, COD commission percentages, and transit times across Steadfast, Pathao, RedX, and Paperfly.
+* **Purpose**: Side-by-side multi-carrier tariff and SLA comparison engine. Compares base delivery fees, COD commission percentages, and transit times across Steadfast, Pathao, RedX, Paperfly, and Carrybee.
 * **Input Schema**:
   - `recipient_address` *(string, required)*: Delivery destination address anywhere in Bangladesh.
   - `weight_kg` *(number, optional)*: Parcel weight in KG (default: `0.5`).

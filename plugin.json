@@ -4,7 +4,7 @@
   "displayName": "Aura Courier MCP",
   "version": "2.7.10",
   "category": "Business / Logistics",
-  "description": "Enterprise Bangladesh Courier & Logistics Automation Hub. Real-time multi-carrier parcel dispatch, nationwide COD balance tracking, zero-mock fraud risk defense, sublocality geocoding, and automated NDR dispute triage across Steadfast, Pathao, RedX, and Paperfly.",
+  "description": "Enterprise Bangladesh Courier & Logistics Automation Hub. Real-time multi-carrier parcel dispatch, nationwide COD balance tracking, zero-mock fraud risk defense, sublocality geocoding, and automated NDR dispute triage across Steadfast, Pathao, RedX, Paperfly, and Carrybee.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Check nationwide delivery fraud risk for customer phone 01700000000",

@@ -118,7 +118,7 @@ Aura Courier MCP exports 9 tools conforming to the MCP Specification (`2024-11-0
 * **Input Schema**:
   ```json
   {
-    "courier": "auto | steadfast | pathao | redx | paperfly",
+    "courier": "auto | steadfast | pathao | redx | paperfly | carrybee",
     "invoice": "INV-2026-001",
     "recipient_name": "Rahim Ahmed",
     "recipient_phone": "01711223344",
@@ -159,7 +159,7 @@ Aura Courier MCP exports 9 tools conforming to the MCP Specification (`2024-11-0
 * **Input Schema**: `{"recipient_address": "Chittagong GEC Circle", "weight_kg": 1.0}`
 
 ### 8. `compare_courier_rates` *(v2.4 New)*
-* **Purpose**: Side-by-side tariff, SLA, and COD fee comparison across all 5 carriers for any destination (Carrybee priced live from its own rate engine).
+* **Purpose**: Side-by-side tariff, SLA, and COD fee comparison across the 4 priced carriers (Steadfast, Pathao, RedX, Paperfly) for any destination, plus a live Carrybee quote when Carrybee's rate API answers (Carrybee publishes no rate card).
 * **Input Schema**:
   ```json
   {
@@ -169,7 +169,7 @@ Aura Courier MCP exports 9 tools conforming to the MCP Specification (`2024-11-0
     "priority": "cheapest | fastest | balanced"
   }
   ```
-* **Returns**: Best recommended courier, savings rationale, and 4 detailed carrier quotes.
+* **Returns**: Best recommended courier, savings rationale, and up to 5 carrier quotes (4 priced + a live Carrybee quote when available).
 
 ### 9. `resolve_ndr_issue` *(v2.4 New)*
 * **Purpose**: Non-Delivery Report (NDR) triage and automated dispute resolution.
