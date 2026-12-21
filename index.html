@@ -1877,7 +1877,7 @@
               <button class="btn-schema" onclick="openSchemaModal('update_parcel')">Schema &amp; JSON ↗</button>
             </div>
             <div class="tool-name">update_parcel</div>
-            <div class="tool-desc" data-i18n="t11_desc">ইন-ট্রানজিট পার্সেলের ডেলিভারি নোট, গ্রাহকের ফোন নম্বর বা সিওডি টাকার পরিমাণ আপডেট করুন।</div>
+            <div class="tool-desc" data-i18n="t11_desc">Aura পার্সেল রেকর্ডে ডেলিভারি নোট, ফোন, ঠিকানা বা সিওডি পরিবর্তন লিখে রাখুন (কুরিয়ারের API বুক করা পার্সেল এডিট করতে দেয় না, তাই কুরিয়ারে কিছু যায় না)।</div>
           </div>
         </div>
 
@@ -2470,7 +2470,7 @@
         registry_crm: "Aura Client CRM MCP",
         registry_fahi: "Fahi-Videos MCP",
         t10_desc: "Cancel live booked parcels across Steadfast, Pathao, RedX, Paperfly, or Carrybee via API or portal action.",
-        t11_desc: "Update in-transit parcel delivery instructions, customer phone, address, or COD amount.",
+        t11_desc: "Record a changed delivery note, phone, address, or COD amount on the Aura parcel record (courier APIs cannot edit a booked parcel, so nothing is sent to the courier).",
         t12_desc: "Validate or dispatch batches of up to 100 parcels in a single call with isolated error handling.",
         t13_desc: "Inspect recent real-time carrier webhook events (Pathao, Steadfast, RedX, Paperfly, Carrybee) for parcel status sync.",
         spatial_tag: "Spatial Engine",
@@ -2840,7 +2840,7 @@
     }
   },
   "update_parcel": {
-    "desc": "Update delivery instructions, recipient phone number, delivery address, or COD amount for an in-transit parcel.",
+    "desc": "Record a changed delivery note, phone, address, or COD amount on the Aura parcel record. Couriers do not accept edits to a booked parcel: nothing is sent upstream (status NOT_SENT_TO_COURIER).",
     "schema": {
       "type": "object",
       "properties": {

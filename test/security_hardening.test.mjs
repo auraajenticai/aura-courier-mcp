@@ -583,6 +583,14 @@ test("NEW-01: update_parcel, cancel_parcel & 90-day PII retention use real couri
       }),
     }).then((r) => r.json());
     assert.equal(updRes.result.isError, false);
+    // Honest result: no courier API edits a booked parcel, so nothing may claim an upstream update
+    const updEnv = JSON.parse(updRes.result.content[0].text);
+    assert.equal(updEnv.updated, false);
+    assert.equal(updEnv.upstream_updated, false);
+    assert.equal(updEnv.status, "NOT_SENT_TO_COURIER");
+    assert.equal(updEnv.requires_manual_action, true);
+    assert.equal(updEnv.local_record_updated, true);
+    assert.ok(!JSON.stringify(updEnv).includes("UPDATE_QUEUED"));
     const updSql = executedQueries[0];
     assert.ok(updSql, "update_parcel executed SQL query");
     assert.ok(!updSql.sql.includes("recipient_phone") && !updSql.sql.includes("recipient_address"));

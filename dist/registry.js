@@ -708,13 +708,18 @@ export class CourierRegistry {
             upstreamResult = await adapter.updateParcel(cid, updates);
         }
         else {
+            // No courier API in this connector can edit a booked parcel. Say so plainly instead of
+            // reporting a "queued" update that nothing ever sends.
             upstreamResult = {
-                updated: true,
+                updated: false,
+                upstream_updated: false,
                 consignment_id: cid,
                 courier,
                 updates,
-                status: "UPDATE_QUEUED",
-                message: `Parcel update instruction queued for ${courier} dispatch sync.`
+                status: "NOT_SENT_TO_COURIER",
+                requires_manual_action: true,
+                message: `Nothing was sent to ${courier}: its API does not let this connector edit a booked parcel. ` +
+                    `Change it in the ${courier} merchant panel or with the courier's support, or cancel_parcel and book again.`,
             };
         }
         if (registryDbPool) {
@@ -747,10 +752,12 @@ export class CourierRegistry {
                     vals.push(effectiveTenant);
                     whereClause += ` AND tenant = $${tenantIdx}`;
                 }
-                await registryDbPool.query(`UPDATE courier_parcels SET ${setClauses.join(", ")} WHERE ${whereClause}`, vals);
+                const dbRes = await registryDbPool.query(`UPDATE courier_parcels SET ${setClauses.join(", ")} WHERE ${whereClause}`, vals);
+                upstreamResult = { ...upstreamResult, local_record_updated: Number(dbRes?.rowCount ?? 0) > 0 };
             }
             catch (dbErr) {
                 console.warn("[Registry] DB parcel update skipped:", dbErr?.message);
+                upstreamResult = { ...upstreamResult, local_record_updated: false };
             }
         }
         return upstreamResult;

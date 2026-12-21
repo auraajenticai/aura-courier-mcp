@@ -234,7 +234,7 @@ export const TOOLS = [
     },
     {
         name: "update_parcel",
-        description: "Update delivery instructions, customer phone number, delivery address landmark, or COD collection amount for an existing in-transit consignment across supported courier partners. STATE-MUTATING ACTION: Propagates updated delivery notes upstream to carrier dispatch centers.",
+        description: "Record a change of delivery note, customer phone, address or COD amount on the Aura parcel record for an existing consignment. LIMITATION: courier APIs do not accept edits to a booked parcel, so nothing is sent to the courier; the result says status NOT_SENT_TO_COURIER and requires_manual_action true, and the change must be made in the courier's panel or by cancel_parcel and re-booking. STATE-MUTATING on the Aura record only.",
         annotations: {
             title: "Update In-Transit Parcel",
             readOnlyHint: false,

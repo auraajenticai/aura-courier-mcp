@@ -193,7 +193,8 @@ Aura Courier MCP exports 13 tools conforming to the MCP Specification (`2025-03-
 * **Purpose**: Request parcel cancellation with strict tenant isolation (`courier`, `consignment_id`, `reason?`).
 
 ### 11. `update_parcel`
-* **Purpose**: Update delivery instructions, phone, address, or COD amount for an active parcel (`courier`, `consignment_id`, `recipient_phone?`, `recipient_address?`, `cod_amount?`, `note?`).
+* **Purpose**: Record a changed delivery note, phone, address, or COD amount on the Aura parcel record (`courier`, `consignment_id`, `recipient_phone?`, `recipient_address?`, `cod_amount?`, `note?`).
+* **Limitation**: Courier APIs do not accept edits to a booked parcel, so nothing is sent upstream. The result reports `status: "NOT_SENT_TO_COURIER"`, `updated: false`, `requires_manual_action: true` and `local_record_updated`; change it in the courier panel, or `cancel_parcel` and re-book.
 
 ### 12. `bulk_create_parcels`
 * **Purpose**: Validate (`dry_run: true`) or book up to 100 parcels in a batch with isolated per-item error handling and durable idempotency.

@@ -144,7 +144,7 @@ The remote MCP server exposes 13 specialized logistics and spatial intelligence 
 ---
 
 ### 11. `update_parcel`
-* **Purpose**: Update delivery instructions, recipient phone, address landmark, or COD amount on an existing in-transit consignment (`readOnlyHint: false`).
+* **Purpose**: Record a changed delivery note, phone, address, or COD amount on the Aura parcel record (`readOnlyHint: false`). Courier APIs do not accept edits to a booked parcel, so nothing is sent upstream; the result says `status: "NOT_SENT_TO_COURIER"`, `requires_manual_action: true`. Tell the customer it is not yet changed at the courier.
 * **Input Schema**: `courier` *(required)*, `consignment_id` *(required)*, `recipient_phone`, `recipient_address`, `cod_amount`, `note`.
 
 ---
