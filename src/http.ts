@@ -302,6 +302,35 @@ app.use((req, res, next) => {
 // Static assets (official logo, favicons, branding) & agent MCP configs
 app.use("/assets", express.static(ASSETS_DIR, { maxAge: "7d" }));
 app.use("/configs", express.static(CONFIGS_DIR, { maxAge: "1d" }));
+/** What this server is, for AI clients and directories: read before signing in. Built from the live tool list. */
+app.get("/.well-known/mcp/server-card.json", (_req, res) => {
+  const site = "https://courier.auraajenticai.cloud";
+  res.set("Cache-Control", "public, max-age=600").set("Access-Control-Allow-Origin", "*").json({
+    $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    serverInfo: {
+      name: "aura-courier-mcp",
+      registryName: "io.github.auraajenticai/aura-courier-mcp",
+      title: "Aura Courier MCP",
+      version: APP_VERSION,
+      description: "Bangladesh couriers in one MCP server: book, track, cancel and compare on Steadfast, Pathao, RedX, Paperfly and Carrybee, with a COD risk check by phone number.",
+      vendor: "Aura Ajentic Technologies",
+      websiteUrl: `${site}/`,
+      privacyPolicyUrl: `${site}/privacy`,
+      termsOfServiceUrl: `${site}/terms`,
+      icons: [{ src: `${site}/assets/courier-logo.png`, mimeType: "image/png" }],
+    },
+    transport: { type: "streamable-http", endpoint: `${site}/mcp` },
+    authentication: {
+      required: true,
+      methods: ["oauth2", "bearer"],
+      protectedResourceMetadata: `${site}/.well-known/oauth-protected-resource`,
+      authorizationServerMetadata: `${site}/.well-known/oauth-authorization-server`,
+    },
+    documentationUrl: "https://auraajenticai.cloud/docs/courier-mcp",
+    tools: TOOLS.map((t) => ({ name: t.name, description: String(t.description || "").split(". ")[0] })),
+  });
+});
+
 app.get("/.well-known/security.txt", (_req, res) => {
   res.type("text/plain; charset=utf-8").send(
     [

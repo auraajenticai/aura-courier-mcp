@@ -80,3 +80,18 @@ test("pages name the running version and all five couriers have a guide that the
     assert.ok(read("Dockerfile").includes(c + "-api.html") && read("index.html").includes("/" + c + "-api"), c);
   }
 });
+
+test("the server card is public and names the running version and every tool", async () => {
+  process.env.NODE_ENV = "test";
+  const { app } = await import("../dist/http.js");
+  const { TOOLS } = await import("../dist/server.js");
+  const { APP_VERSION } = await import("../dist/version.js");
+  const srv = app.listen(0);
+  try {
+    const r = await fetch(`http://127.0.0.1:${srv.address().port}/.well-known/mcp/server-card.json`);
+    const card = await r.json();
+    assert.equal(r.status, 200);
+    assert.equal(card.serverInfo.version, APP_VERSION);
+    assert.deepEqual(card.tools.map((x) => x.name), TOOLS.map((x) => x.name));
+  } finally { srv.close(); }
+});
