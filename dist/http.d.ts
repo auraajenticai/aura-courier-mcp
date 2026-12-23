@@ -12,3 +12,5 @@ export declare function runDataRetentionSweep(pool: any): Promise<number>;
 export declare function keysFromRequest(req: Request): EnvSource;
 export declare const app: Express;
 export declare function clearWebhookReplayCache(): void;
+/** Where a courier event of this tenant may be passed on to: only the platform's own ("master") events, only if configured. */
+export declare function ownStoreForwardUrl(tenantId: string): string;

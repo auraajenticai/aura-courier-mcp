@@ -692,9 +692,9 @@ function handleCourierWebhook(provider) {
         };
         // F06: Record webhook event scoped by server-verified tenantId
         recordWebhookEvent(record, tenantId);
-        // Forward verified Pathao financial events best-effort to Snehalata Financial Manager
-        if (provider === "pathao" && process.env.NODE_ENV !== "test" && /deliver|return|paid|settlement|invoice/i.test(`${status} ${eventType}`)) {
-            const fwdUrl = process.env.SNEHALATA_WEBHOOK_URL || "https://www.snehalata.com/api/webhooks/pathao";
+        // Money events of the platform's own Pathao account go on to its own store. Never another shop's.
+        if (provider === "pathao" && /deliver|return|paid|settlement|invoice/i.test(`${status} ${eventType}`)) {
+            const fwdUrl = ownStoreForwardUrl(tenantId);
             const sig = String(req.headers["x-pathao-signature"] || "");
             if (fwdUrl && sig) {
                 fetch(fwdUrl, {
@@ -713,6 +713,10 @@ function handleCourierWebhook(provider) {
             message: `${provider} webhook verified and recorded for tenant '${tenantId}'.`,
         }, "live_api"));
     };
+}
+/** Where a courier event of this tenant may be passed on to: only the platform's own ("master") events, only if configured. */
+export function ownStoreForwardUrl(tenantId) {
+    return tenantId === "master" ? String(process.env.SNEHALATA_WEBHOOK_URL || "").trim() : "";
 }
 app.post(["/webhooks/steadfast", "/webhooks/steadfast/:merchant_token"], handleCourierWebhook("steadfast"));
 app.post(["/webhooks/pathao", "/webhooks/pathao/:merchant_token"], handleCourierWebhook("pathao"));

@@ -95,3 +95,15 @@ test("the server card is public and names the running version and every tool", a
     assert.deepEqual(card.tools.map((x) => x.name), TOOLS.map((x) => x.name));
   } finally { srv.close(); }
 });
+
+test("another shop's courier events are never passed on to our own store", async () => {
+  const { ownStoreForwardUrl } = await import("../dist/http.js");
+  const old = process.env.SNEHALATA_WEBHOOK_URL;
+  try {
+    process.env.SNEHALATA_WEBHOOK_URL = "https://store.example/hook";
+    assert.equal(ownStoreForwardUrl("master"), "https://store.example/hook");
+    for (const t of ["aura_shop1", "dp-mart", ""]) assert.equal(ownStoreForwardUrl(t), "", t);
+    delete process.env.SNEHALATA_WEBHOOK_URL;
+    assert.equal(ownStoreForwardUrl("master"), "");
+  } finally { if (old === undefined) delete process.env.SNEHALATA_WEBHOOK_URL; else process.env.SNEHALATA_WEBHOOK_URL = old; }
+});
