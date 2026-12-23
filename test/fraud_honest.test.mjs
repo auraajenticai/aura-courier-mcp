@@ -101,9 +101,9 @@ test("another shop's courier events are never passed on to our own store", async
   const old = process.env.SNEHALATA_WEBHOOK_URL;
   try {
     process.env.SNEHALATA_WEBHOOK_URL = "https://store.example/hook";
-    assert.equal(ownStoreForwardUrl("master"), "https://store.example/hook");
-    for (const t of ["aura_shop1", "dp-mart", ""]) assert.equal(ownStoreForwardUrl(t), "", t);
+    assert.equal(ownStoreForwardUrl("pathao_hmac"), "https://store.example/hook");
+    for (const m of ["merchant_token", "api_key", "", undefined]) assert.equal(ownStoreForwardUrl(m), "", String(m));
     delete process.env.SNEHALATA_WEBHOOK_URL;
-    assert.equal(ownStoreForwardUrl("master"), "");
+    assert.equal(ownStoreForwardUrl("pathao_hmac"), "");
   } finally { if (old === undefined) delete process.env.SNEHALATA_WEBHOOK_URL; else process.env.SNEHALATA_WEBHOOK_URL = old; }
 });

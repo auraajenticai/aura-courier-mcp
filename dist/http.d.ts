@@ -12,5 +12,8 @@ export declare function runDataRetentionSweep(pool: any): Promise<number>;
 export declare function keysFromRequest(req: Request): EnvSource;
 export declare const app: Express;
 export declare function clearWebhookReplayCache(): void;
-/** Where a courier event of this tenant may be passed on to: only the platform's own ("master") events, only if configured. */
-export declare function ownStoreForwardUrl(tenantId: string): string;
+/**
+ * Where a Pathao event may be passed on to. "pathao_hmac" means the signature was made with the platform's own
+ * Pathao secret, so it is our own store's event. A shop's event comes in on its merchant key and stays here.
+ */
+export declare function ownStoreForwardUrl(authMethod?: string): string;

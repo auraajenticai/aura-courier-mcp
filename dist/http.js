@@ -694,7 +694,7 @@ function handleCourierWebhook(provider) {
         recordWebhookEvent(record, tenantId);
         // Money events of the platform's own Pathao account go on to its own store. Never another shop's.
         if (provider === "pathao" && /deliver|return|paid|settlement|invoice/i.test(`${status} ${eventType}`)) {
-            const fwdUrl = ownStoreForwardUrl(tenantId);
+            const fwdUrl = ownStoreForwardUrl(whAuth.authMethod);
             const sig = String(req.headers["x-pathao-signature"] || "");
             if (fwdUrl && sig) {
                 fetch(fwdUrl, {
@@ -714,9 +714,12 @@ function handleCourierWebhook(provider) {
         }, "live_api"));
     };
 }
-/** Where a courier event of this tenant may be passed on to: only the platform's own ("master") events, only if configured. */
-export function ownStoreForwardUrl(tenantId) {
-    return tenantId === "master" ? String(process.env.SNEHALATA_WEBHOOK_URL || "").trim() : "";
+/**
+ * Where a Pathao event may be passed on to. "pathao_hmac" means the signature was made with the platform's own
+ * Pathao secret, so it is our own store's event. A shop's event comes in on its merchant key and stays here.
+ */
+export function ownStoreForwardUrl(authMethod) {
+    return authMethod === "pathao_hmac" ? String(process.env.SNEHALATA_WEBHOOK_URL || "").trim() : "";
 }
 app.post(["/webhooks/steadfast", "/webhooks/steadfast/:merchant_token"], handleCourierWebhook("steadfast"));
 app.post(["/webhooks/pathao", "/webhooks/pathao/:merchant_token"], handleCourierWebhook("pathao"));
