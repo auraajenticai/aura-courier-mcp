@@ -1049,7 +1049,7 @@ app.get("/llms.txt", (_req, res) => {
         .send([
         `# Aura Courier MCP v${APP_VERSION}`,
         "",
-        "> Bangladesh's unified multi-courier Model Context Protocol (MCP) server and logistics hub by Aura Ajentic Technologies Ltd. (Official Google Cloud Partner).",
+        "> Bangladesh's unified multi-courier Model Context Protocol (MCP) server and logistics hub by Aura Ajentic Technologies (Official Google Cloud Partner).",
         "",
         "- Website: https://courier.auraajenticai.cloud/",
         "- MCP Streamable-HTTP Endpoint: https://courier.auraajenticai.cloud/mcp",
