@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+- Fraud check: a number typed with +88, 88, 0088, spaces or Bangla digits reaches every courier in the same form.
+- Fraud check: a refused RedX or Paperfly login is named, instead of "lookup failed".
+- Carrybee integration guide page (/carrybee-api); static pages show the running version.
+
 ## [Unreleased] - 2026-12-14
 - **Carrybee courier adapter (official merchant API, developers.carrybee.com)**: `create_parcel`, `track_parcel`, `cancel_parcel` and `get_balance` accept `carrybee`. Auth = `Client-ID` / `Client-Secret` / `Client-Context` (BYOK headers `x-carrybee-client-id`, `x-carrybee-client-secret`, `x-carrybee-client-context`, optional `x-carrybee-store-id`). The delivery address is auto-resolved to Carrybee city/zone through `/api/v2/address-details`; weight is sent in grams (1..25000). Carrybee is explicit-only (not in the auto cascades) and has no invented tariff: it publishes no rate card, so quotes say "rate not published" and balance is `UNSUPPORTED_BY_PROVIDER`. Failures before any order is sent (no pickup store, store lookup, unresolvable address) are marked `pre_booking`, so they never park the invoice in UNKNOWN_PENDING_RECONCILIATION.
 

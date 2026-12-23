@@ -18,6 +18,7 @@ function pct(delivered: number, total: number): number | null {
 // real reason. It is never shown as "no record", and Aura's own parcel ledger is never relabelled as that
 // courier's nationwide data (the ledger is reported separately by the caller, so that double-counted).
 function lookupFailureNote(courierName: string, err: any): string {
+  if (err instanceof LoginRefused) return `${err.message} — not counted`;
   const status = Number(err?.response?.status ?? err?.status ?? err?.details?.status ?? 0);
   const body = err?.response?.data;
   const upstreamMsg = String((body && (body.error || body.message)) || err?.message || "").slice(0, 120);
@@ -39,6 +40,24 @@ function lookupFailureNote(courierName: string, err: any): string {
       : `${courierName} refused the check (HTTP ${status}) — not counted`;
   }
   return `${courierName} lookup failed just now${status ? ` (HTTP ${status})` : ""} — not counted`;
+}
+
+/** The merchant panel refused the saved login: say so, so the shop knows what to fix. */
+class LoginRefused extends Error {
+  constructor(courierName: string) {
+    super(`${courierName} login refused — check the saved ${courierName} username/phone and password`);
+  }
+}
+
+/** 01XXXXXXXXX from any way a Bangladeshi number is typed: +88, 88, 0088, spaces, Bangla digits, or without the first 0. */
+export function toLocalPhone(input: unknown): string {
+  const digits = String(input ?? "")
+    .replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6))
+    .replace(/\D/g, "")
+    .replace(/^00/, "");
+  if (/^8801\d{9}$/.test(digits)) return digits.slice(2);
+  if (/^1[3-9]\d{8}$/.test(digits)) return `0${digits}`;
+  return digits;
 }
 
 function unavailableRow(courier: string, courierName: string, note: string): CarrierFraudBreakdownItem {
@@ -125,6 +144,7 @@ export class FraudRiskEngine {
         }
       );
       accessToken = String(loginRes.data?.data?.accessToken || "").trim();
+      if (loginRes.status === 401 || loginRes.status === 403) throw new LoginRefused("RedX");
       if (loginRes.status !== 200 || !accessToken) return null;
       redxWebTokenCache.set(cacheKey, { token: accessToken, expiresAt: now + 45 * 60 * 1000 });
     }
@@ -168,6 +188,9 @@ export class FraudRiskEngine {
         { timeout: 6000, maxRedirects: 0, validateStatus: () => true }
       );
       token = String(loginRes.data?.token || "").trim();
+      if (/wrong username or password/i.test(JSON.stringify(loginRes.data ?? ""))) {
+        return { status: "UPSTREAM_UNAVAILABLE", total: null, delivered: null, cancelled: null, note: new LoginRefused("Paperfly").message };
+      }
       if (loginRes.status !== 200 || !token) {
         return { status: "UPSTREAM_UNAVAILABLE", total: null, delivered: null, cancelled: null, note: "Paperfly auth unavailable" };
       }
@@ -272,8 +295,9 @@ export class FraudRiskEngine {
     config?: CourierConfig,
     dbPool?: any
   ): Promise<FraudRiskScoreResponse> {
-    const rawDigits = String(phoneNumber || "").replace(/[^0-9]/g, "");
-    const cleanPhone = rawDigits.startsWith("880") && rawDigits.length === 13 ? rawDigits.slice(2) : rawDigits;
+    // Every courier gets the number in the form it wants: Pathao, Steadfast, Paperfly and Carrybee take 01…,
+    // the RedX lookup adds 88 itself. So +88 or no +88, all couriers are asked together.
+    const cleanPhone = toLocalPhone(phoneNumber);
     const isValidBDOperator = /^01[3-9]\d{8}$/.test(cleanPhone);
 
     if (!isValidBDOperator) {

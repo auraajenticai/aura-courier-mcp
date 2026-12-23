@@ -4,6 +4,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import { CourierRegistry, recordWebhookEvent, setRegistryDbPool } from "./registry.js";
+import { toLocalPhone } from "./adapters/fraud_engine.js";
 import { loadConfig, EnvSource, validateCarrierBaseUrl } from "./config.js";
 import { buildMcpServer, executeToolCall, TOOLS } from "./server.js";
 import { createRateLimiter } from "./middleware/rate_limit.js";
@@ -1053,7 +1054,7 @@ app.get("/track/:code", trackingLimiter, async (req: Request, res: Response) => 
  * Strictly limited to 10 requests/minute/IP and scoped exclusively to check_fraud_risk on valid BD mobile numbers.
  */
 app.post("/api/public/fraud-demo", publicDemoLimiter, async (req: Request, res: Response) => {
-  const rawPhone = String(req.body?.phone || "").trim().replace(/[\s\-()]/g, "").replace(/^\+?88/, "");
+  const rawPhone = toLocalPhone(req.body?.phone);
   if (!/^01[3-9]\d{8}$/.test(rawPhone)) {
     return res.status(400).json(
       wrapError(
@@ -1176,6 +1177,7 @@ app.get("/sitemap.xml", (_req, res) => {
     { loc: "https://courier.auraajenticai.cloud/pathao-api", freq: "weekly", prio: "0.9" },
     { loc: "https://courier.auraajenticai.cloud/redx-api", freq: "weekly", prio: "0.9" },
     { loc: "https://courier.auraajenticai.cloud/paperfly-api", freq: "weekly", prio: "0.9" },
+    { loc: "https://courier.auraajenticai.cloud/carrybee-api", freq: "weekly", prio: "0.9" },
     { loc: "https://courier.auraajenticai.cloud/guide", freq: "weekly", prio: "0.9" },
     { loc: "https://courier.auraajenticai.cloud/simulator", freq: "weekly", prio: "0.8" },
     { loc: "https://courier.auraajenticai.cloud/llms.txt", freq: "weekly", prio: "0.7" },
@@ -1213,6 +1215,7 @@ app.get("/llms.txt", (_req, res) => {
         "- Pathao API integration guide: https://courier.auraajenticai.cloud/pathao-api",
         "- RedX API integration guide: https://courier.auraajenticai.cloud/redx-api",
         "- Paperfly API integration guide: https://courier.auraajenticai.cloud/paperfly-api",
+        "- Carrybee API integration guide: https://courier.auraajenticai.cloud/carrybee-api",
         "- Fraud & Dispatch Simulator: https://courier.auraajenticai.cloud/simulator",
         "- npm Package: https://www.npmjs.com/package/aura-courier-mcp",
         "- GitHub: https://github.com/auraajenticai/aura-courier-mcp",
@@ -1290,7 +1293,7 @@ app.get(["/fraud-check", "/bd-courier-fraud-checker", "/courier-fraud-checker"],
 });
 
 // Per-courier SEO landing pages (static files, fixed allow-list: no path from the request reaches the disk).
-const COURIER_PAGES = ["steadfast", "pathao", "redx", "paperfly"] as const;
+const COURIER_PAGES = ["steadfast", "pathao", "redx", "paperfly", "carrybee"] as const;
 for (const c of COURIER_PAGES) {
   const file = path.join(APP_DIR, `${c}-api.html`);
   app.get(`/${c}-api`, (_req, res) => {

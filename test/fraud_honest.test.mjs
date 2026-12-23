@@ -38,3 +38,45 @@ test("the courier's own reason is shown: 403 'account inactive' and a Pathao 429
   assert.match(row("pathao").note, /too many requests at once/);
   assert.doesNotMatch(row("pathao").note, /limit/);
 });
+
+test("+88 or no +88, every way of typing a number asks every courier with the same 01 number", async () => {
+  const { toLocalPhone } = await import("../dist/adapters/fraud_engine.js");
+  for (const typed of ["01911877091", "8801911877091", "+8801911877091", "+88 01911-877091", "008801911877091", "1911877091", "+৮৮০১৯১১৮৭৭০৯১"]) {
+    assert.equal(toLocalPhone(typed), "01911877091", typed);
+    const asked = [];
+    const spy = (name) => fakeAdapter(async (p) => { asked.push([name, p]); throw new Error("timeout"); });
+    await FraudRiskEngine.evaluateRisk(typed, spy("steadfast"), spy("pathao"), {}, undefined);
+    assert.deepEqual(asked.sort(), [["pathao", "01911877091"], ["steadfast", "01911877091"]], typed);
+  }
+  assert.equal((await FraudRiskEngine.evaluateRisk("12345", undefined, undefined, {}, undefined)).risk_level, "INVALID_NUMBER");
+});
+
+test("a refused RedX or Paperfly login is named, so the shop knows which password to fix", async () => {
+  const { default: axios } = await import("axios");
+  const real = axios.post;
+  axios.post = async (url) => /redx/.test(url)
+    ? { status: 403, data: { error: { message: "Invalid login credentials!" } } }
+    : { status: 404, data: { non_field_errors: ["Wrong username or password"] } };
+  try {
+    const cfg = { redx: { phone: "01911877091", password: "x", enabled: true }, paperfly: { username: "u", password: "x", enabled: true } };
+    const r = await FraudRiskEngine.evaluateRisk("01911877091", undefined, undefined, cfg, undefined);
+    for (const [c, n] of [["redx", "RedX"], ["paperfly", "Paperfly"]]) {
+      const row = r.courier_breakdown.find((x) => x.courier === c);
+      assert.equal(row.status, "UPSTREAM_UNAVAILABLE");
+      assert.match(row.note, new RegExp(n + " login refused"));
+    }
+  } finally { axios.post = real; }
+});
+
+test("pages name the running version and all five couriers have a guide that the image contains", async () => {
+  const fs = await import("node:fs");
+  const read = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
+  const version = JSON.parse(read("package.json")).version;
+  for (const f of ["index.html", "guide.html", "simulator.html", "privacy.html", "mcp_explorer.html"]) {
+    for (const v of read(f).match(/\bv\d+\.\d+\.\d+\b/g) || []) assert.equal(v, "v" + version, f);
+  }
+  for (const c of ["steadfast", "pathao", "redx", "paperfly", "carrybee"]) {
+    assert.match(read(c + "-api.html"), /Aura Courier/);
+    assert.ok(read("Dockerfile").includes(c + "-api.html") && read("index.html").includes("/" + c + "-api"), c);
+  }
+});

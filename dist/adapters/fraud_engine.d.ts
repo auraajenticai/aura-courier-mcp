@@ -2,6 +2,8 @@ import { FraudRiskScoreResponse } from "../types.js";
 import { SteadfastAdapter } from "./steadfast.js";
 import { PathaoAdapter } from "./pathao.js";
 import { CourierConfig } from "../config.js";
+/** 01XXXXXXXXX from any way a Bangladeshi number is typed: +88, 88, 0088, spaces, Bangla digits, or without the first 0. */
+export declare function toLocalPhone(input: unknown): string;
 export declare class FraudRiskEngine {
     private static checkSteadfastWeb;
     private static checkRedxNationwide;
