@@ -1,74 +1,71 @@
-# 🚚 AURA COURIER MCP v2.7.10 — THE ENTERPRISE LOGISTICS MASTER MANUAL
-### Universal Multi-Carrier Logistics Engine, Spatial Intelligence Hub & Zero-Risk COD Gateway
-**Published by Aura Agentic AI · Architected with DeepMind Principles & Google Maps Platform**
+# Aura Courier MCP
 
-[![Google Cloud Partner Advantage](https://img.shields.io/badge/Google_Cloud_Partner-Aura_Ajentic_AI-4285F4?logo=google-cloud&logoColor=white)](https://cloud.google.com/find-a-partner/partner/aura-ajentic-ai)
-[![auraajenticai/aura-courier-mcp MCP server](https://glama.ai/mcp/servers/auraajenticai/aura-courier-mcp/badges/score.svg)](https://glama.ai/mcp/servers/auraajenticai/aura-courier-mcp)
-[![Antigravity Plugin](https://img.shields.io/badge/Antigravity_Plugin-v2.7.10-0676FF?logo=google&logoColor=white)](plugin.json)
-[![User Guide BN/EN](https://img.shields.io/badge/User_Guide-বাংলা_%26_English-f59e0b)](https://courier.auraajenticai.cloud/guide)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Status](https://img.shields.io/badge/Status-Production%20Active-success.svg)](https://courier.auraajenticai.cloud)
-[![Node](https://img.shields.io/badge/Node-%3E%3D20.0.0-green.svg)](https://nodejs.org)
+**One MCP server for five Bangladeshi couriers: Steadfast, Pathao, RedX, Paperfly and Carrybee.**
+Book, track and compare parcels from Claude, Cursor or any MCP client, with your own courier keys.
 
-<a href="https://glama.ai/mcp/servers/auraajenticai/aura-courier-mcp">
-  <img width="380" height="200" src="https://glama.ai/mcp/servers/auraajenticai/aura-courier-mcp/badges/card.svg" alt="Aura Courier MCP server" />
-</a>
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.auraajenticai%2Faura--courier--mcp-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.auraajenticai)
+[![npm](https://img.shields.io/npm/v/aura-courier-mcp)](https://www.npmjs.com/package/aura-courier-mcp)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Glama](https://glama.ai/mcp/servers/auraajenticai/aura-courier-mcp/badges/score.svg)](https://glama.ai/mcp/servers/auraajenticai/aura-courier-mcp)
+[![Guide BN/EN](https://img.shields.io/badge/Guide-বাংলা_%26_English-f59e0b)](https://courier.auraajenticai.cloud/guide)
 
+## Why
 
----
+Most online orders in Bangladesh are cash on delivery. If the buyer refuses the parcel, the shop pays for the trip. Every courier has its own API, its own area codes and its own idea of a status. This server puts them behind the same 13 tools, so an AI agent (or your own code) learns one interface.
 
-## 1. Executive Architecture Overview
+## See it work
 
-**Aura Courier MCP** (`https://courier.auraajenticai.cloud/mcp`) is an enterprise-grade, carrier-agnostic Cash On Delivery (COD) logistics gateway and Model Context Protocol (MCP) server. It bridges autonomous AI models (Vertex AI, Claude, Antigravity, ChatGPT, Cursor) with physical courier networks across all 64 districts of Bangladesh.
+- **Live AI sales agent that uses it**, no sign-up, test parcels only: [client.auraajenticai.cloud/sandbox](https://client.auraajenticai.cloud/sandbox)
+- **Free delivery-history check for a phone number**: [courier.auraajenticai.cloud/fraud-checker](https://courier.auraajenticai.cloud/fraud-checker)
 
-### Core Architectural Pillars
-```mermaid
-graph TD
-    AI[AI Agent / Vertex AI / Dashboard] -->|Streamable-HTTP / MCP| MCP[Aura Courier MCP Server v2.7.10]
-    
-    subgraph "Intelligent Logic Engines"
-        MCP --> ROUTER[Multi-Carrier Smart Router]
-        MCP --> FRAUD[Bayesian Fraud & Delivery Risk Engine]
-        MCP --> SPATIAL[Google Maps Platform Spatial Engine]
-        MCP --> NDR[Automated NDR Resolution Suite]
-        MCP --> WEBHOOKS[Bidirectional Webhook Hub]
-    end
-    
-    subgraph "Physical Logistics Carriers"
-        ROUTER --> SF[Steadfast Courier - 64 Districts]
-        ROUTER --> PT[Pathao Express - On-Demand]
-        ROUTER --> RX[RedX Delivery - 2,849 Hubs]
-        ROUTER --> PF[Paperfly Go - Doorstep Coverage]
-    end
-    
-    subgraph "Spatial Services"
-        SPATIAL --> GEO[Geocoding API]
-        SPATIAL --> ROUTES[Routes API v2:computeRoutes]
-        SPATIAL --> STUDIO[Dynamic Map Studio]
-    end
+## Quick start
+
+**Hosted:** add `https://courier.auraajenticai.cloud/mcp` as a custom connector in your MCP client and sign in (OAuth 2.1).
+
+**On your own machine**, with only the couriers you use:
+
+```json
+{
+  "mcpServers": {
+    "aura-courier": {
+      "command": "npx",
+      "args": ["-y", "aura-courier-mcp@2.7.10"],
+      "env": {
+        "STEADFAST_API_KEY": "<your key>",
+        "STEADFAST_SECRET_KEY": "<your secret>"
+      }
+    }
+  }
+}
 ```
 
-1. **Carrier-Agnostic Multi-Routing**: Unifies Steadfast, Pathao, RedX, Paperfly and Carrybee into a single normalized interface.
-2. **Zero Mock Data Policy**: Every single metric, delivery status, tariff calculation, and fraud score is computed against live carrier databases or authentic mathematical models.
-3. **Spatial Hierarchy Resolver**: Resolves street addresses into precise administrative hierarchies (City → Zone → Area) eliminating HTTP 422 errors.
-4. **Automated NDR & Dispute Suite**: Resolves failed courier deliveries via automated customer WhatsApp re-engagement and carrier operational hold tickets.
-5. **Real-Time Webhook Processing**: Instant asynchronous updates from carriers dispatched directly to merchant dashboards.
+Then ask: *"Check this order and book it, but do a dry run first."*
+
+## The 13 tools
+
+| Tool | What it does |
+| :--- | :--- |
+| `list_couriers` | Shows which couriers are connected |
+| `create_parcel` | Books one parcel; `dry_run` only checks it |
+| `bulk_create_parcels` | Checks or books up to 100 parcels |
+| `track_parcel` | Live status of a parcel |
+| `compare_courier_rates` | Price and delivery time side by side |
+| `calculate_delivery_zone_and_fee` | Zone, distance and fee for an address |
+| `validate_and_geocode_address` | Finds the district, thana and map point |
+| `check_fraud_risk` | Delivery and return history of a phone number |
+| `resolve_ndr_issue` | Drafts a message after a failed delivery; sends nothing |
+| `cancel_parcel` | Cancels a parcel (Steadfast needs a last step in its panel) |
+| `update_parcel` | Notes a change on the Aura record |
+| `get_balance` | COD balance, where the courier has an API for it |
+| `get_webhook_events` | Status updates the couriers sent |
+
+## Who made this
+
+Built in Dhaka by [Aura Ajentic Technologies](https://auraajenticai.cloud), listed in the [Google Cloud Partner directory](https://cloud.google.com/find-a-partner/partner/aura-ajentic-ai). Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ---
 
-## 2. Multi-Carrier Enterprise Integration Matrix
-
-Aura Courier MCP seamlessly interfaces with all tier-1 Bangladesh courier APIs under a unified standard:
-
-| Provider | Endpoint / Base URL | Merchant Account / IDs | Auth Header / Secret | Operational Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **Steadfast** | `https://portal.packzy.com/api/v1` | Account: `<MERCHANT>` (ID: `<STORE_ID>`) | `Api-Key`: `<STEADFAST_API_KEY>`<br>`Secret-Key`: `<STEADFAST_SECRET_KEY>` | **Active**: `get_balance` verified 200 OK. Order booking pending carrier-side toggle. |
-| **Pathao** | `https://api-hermes.pathao.com` | User: `<PATHAO_USERNAME>`<br>Store: `<MERCHANT>` (ID: `<PATHAO_STORE_ID>`) | `Client-ID`: `<PATHAO_CLIENT_ID>`<br>`Client-Secret`: `<PATHAO_CLIENT_SECRET>` | **100% Active**: OAuth2 token issuing, price calculation, auto-geocoding live. |
-| **RedX** | `https://openapi.redx.com.bd/v1.0.0-beta` | Shop ID: `<REDX_SHOP_ID>`<br>Pickup Store ID: `<REDX_STORE_ID>` | `API-ACCESS-TOKEN`: `<REDX_API_TOKEN>`<br>(JWT Bearer Token) | **100% Active**: 2,849 delivery areas and parcel booking verified. |
-| **Paperfly** | `https://api.paperfly.com.bd` | Store: `<MERCHANT>`<br>User: `<PAPERFLY_USERNAME>` | `paperflykey`: `<PAPERFLY_KEY>`<br>Basic Auth: `<PAPERFLY_USERNAME>` / `<PAPERFLY_PASSWORD>` | **100% Active**: Order placement (`new_order_v2.php`) and tracking verified. |
-| **Google Maps** | `https://maps.googleapis.com` | Project: `<GOOGLE_CLOUD_PROJECT>` | `<GOOGLE_MAPS_API_KEY>`<br>(Field Masked) | **100% Active**: Geocoding, Routes API, and Dynamic Map Studio active. |
-
----
+# Reference
 
 ## 3. Official Carrier Integration Specifications
 
@@ -117,7 +114,7 @@ Aura Courier MCP seamlessly interfaces with all tier-1 Bangladesh courier APIs u
 
 ---
 
-## 4. The 13 Enterprise Model Context Protocol (MCP) Tools
+## 4. The 13 tools in detail
 
 Aura Courier MCP exports 13 tools conforming to the MCP Specification (`2025-03-26` / `2024-11-05`):
 
@@ -237,7 +234,7 @@ curl -s https://courier.auraajenticai.cloud/health | jq
 ```json
 {
   "ok": true,
-  "version": "2.7.7"
+  "version": "2.7.10"
 }
 ```
 
