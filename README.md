@@ -5,6 +5,8 @@ Book, track and compare parcels from Claude, Cursor or any MCP client, with your
 
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.auraajenticai%2Faura--courier--mcp-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.auraajenticai)
 [![npm](https://img.shields.io/npm/v/aura-courier-mcp)](https://www.npmjs.com/package/aura-courier-mcp)
+[![Google Cloud Partner](https://img.shields.io/badge/Google_Cloud_Partner-Aura_Ajentic_AI-4285F4?logo=google-cloud&logoColor=white)](https://cloud.google.com/find-a-partner/partner/aura-ajentic-ai)
+[![Co-Architected with Google Antigravity](https://img.shields.io/badge/Google_Antigravity-Co--Architected-1a73e8?logo=googlegemini&logoColor=white)](https://github.com/auraajenticai/aura-courier-mcp#10-engineering--ai-co-architecture)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Glama](https://glama.ai/mcp/servers/auraajenticai/aura-courier-mcp/badges/score.svg)](https://glama.ai/mcp/servers/auraajenticai/aura-courier-mcp)
 [![Guide BN/EN](https://img.shields.io/badge/Guide-বাংলা_%26_English-f59e0b)](https://courier.auraajenticai.cloud/guide)
@@ -380,7 +382,17 @@ Bundles the complete `courier-ops` skill (13 tools), `rules/COURIER_RULES.md` (s
 
 ---
 
-## 10. License & Legal Protection
+## 10. Engineering & AI Co-Architecture
+
+`aura-courier-mcp` is built and maintained by **Aura Ajentic AI** (Google Cloud Partner) through collaborative human-led engineering and AI co-architecture:
+
+- **Amirul Islam Redwan (`@khondokartowsif171` / `@auraajenticai`)** — Founder & Lead Architect: product vision, carrier partnerships, multi-tenant merchant infrastructure, and production operations.
+- **Google Antigravity (Gemini)** — Co-Architected Core Multi-Carrier MCP Engine, Streamable-HTTP & OAuth 2.1 + PKCE (`S256`), Bayesian COD Fraud Risk Engine, Google Maps Platform Spatial Routing, and Antigravity Plugin packaging (`v1.0` → `v2.7.5+`).
+- **Claude (Anthropic)** — Security & honest-error hardening, Carrybee integration, thana-level gazetteer geocoding, bilingual documentation, and GitHub Trusted Publishing release automation (`v2.7.6` → `v2.7.10`).
+
+---
+
+## 11. License & Legal Protection
 
 Copyright © 2026 Aura Agentic AI <khondokartowsif171@gmail.com>.
 
