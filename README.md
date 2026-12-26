@@ -31,7 +31,7 @@ Most online orders in Bangladesh are cash on delivery. If the buyer refuses the 
   "mcpServers": {
     "aura-courier": {
       "command": "npx",
-      "args": ["-y", "aura-courier-mcp@2.7.10"],
+      "args": ["-y", "aura-courier-mcp@2.7.11"],
       "env": {
         "STEADFAST_API_KEY": "<your key>",
         "STEADFAST_SECRET_KEY": "<your secret>"
@@ -236,7 +236,7 @@ curl -s https://courier.auraajenticai.cloud/health | jq
 ```json
 {
   "ok": true,
-  "version": "2.7.10"
+  "version": "2.7.11"
 }
 ```
 
@@ -287,7 +287,7 @@ Add this configuration block to your client settings (`claude_desktop_config.jso
   "mcpServers": {
     "aura-courier": {
       "command": "npx",
-      "args": ["-y", "aura-courier-mcp@2.7.10"],
+      "args": ["-y", "aura-courier-mcp@2.7.11"],
       "env": {
         "PORT": "8080",
         "GOOGLE_MAPS_API_KEY": "<GOOGLE_MAPS_API_KEY>",
@@ -349,6 +349,7 @@ Bundles the complete `courier-ops` skill (13 tools), `rules/COURIER_RULES.md` (s
 
 ## 9. Version History & Glama TDQS 5.0 Audit Log
 
+* **v2.7.11 (Dec 26, 2026)**: Full 5-courier parity (Carrybee live quotes, fraud check, webhooks & `/carrybee-api` guide), cross-tenant webhook isolation, honest error reporting on `check_fraud_risk` & `update_parcel`, updated `axios`/`express`/MCP SDK security baselines, `/fraud-checker` Bangla copyable confirmation templates & funnel CTAs, and live Postgres telemetry for CEO Cockpit.
 * **v2.7.10 (Dec 15, 2026)**: MCP Registry icons; tagged releases publish to npm and the MCP Registry automatically.
 * **v2.7.9 (Dec 15, 2026)**: npm package published through GitHub Trusted Publishing; MCP Registry entry now points to the matching npm version.
 * **v2.7.8 (Dec 15, 2026)**:

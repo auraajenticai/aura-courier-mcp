@@ -1,11 +1,14 @@
 # Changelog
 
-## [Unreleased]
+## [2.7.11] - 2026-12-26
+- Live public `/fraud-checker` telemetry (`POST /api/public/fraud-demo` & `POST /api/public/fraud-event`) recorded in Postgres `public.public_fraud_events` for CEO Cockpit live funnel analytics.
+- `/fraud-checker` Bangla risk-level confirmation message templates with 1-click Copy, 7-day trial (`?source=fraud-checker`), Real Sandbox, and `/bn/guides/reduce-cod-returns` links.
+- Cross-tenant courier webhook isolation, updated `axios`/`express`/MCP SDK baselines, public server card (`/.well-known/mcp/server-card.json`), and honest error messages on `check_fraud_risk` & `update_parcel`.
 - Fraud check: a number typed with +88, 88, 0088, spaces or Bangla digits reaches every courier in the same form.
 - Fraud check: a refused RedX or Paperfly login is named, instead of "lookup failed".
 - Carrybee integration guide page (/carrybee-api); static pages show the running version.
 
-## [Unreleased] - 2026-12-14
+### Carrybee Merchant API (shipped 2026-12-14)
 - **Carrybee courier adapter (official merchant API, developers.carrybee.com)**: `create_parcel`, `track_parcel`, `cancel_parcel` and `get_balance` accept `carrybee`. Auth = `Client-ID` / `Client-Secret` / `Client-Context` (BYOK headers `x-carrybee-client-id`, `x-carrybee-client-secret`, `x-carrybee-client-context`, optional `x-carrybee-store-id`). The delivery address is auto-resolved to Carrybee city/zone through `/api/v2/address-details`; weight is sent in grams (1..25000). Carrybee is explicit-only (not in the auto cascades) and has no invented tariff: it publishes no rate card, so quotes say "rate not published" and balance is `UNSUPPORTED_BY_PROVIDER`. Failures before any order is sent (no pickup store, store lookup, unresolvable address) are marked `pre_booking`, so they never park the invoice in UNKNOWN_PENDING_RECONCILIATION.
 
 ## [2.7.10] - 2026-12-15
