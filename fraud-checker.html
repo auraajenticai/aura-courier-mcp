@@ -8,9 +8,6 @@
   <meta name="keywords" content="বিডি ফ্রড চেক ফ্রি, bd fraud check free, bd courier fraud checker free, কুরিয়ার ফ্রড চেক ফ্রি, ফেইক অর্ডার চেকার ফ্রি, steadfast fraud check free, pathao fraud check, redx fraud check, paperfly fraud check, bangladesh cod fraud checker" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://courier.auraajenticai.cloud/fraud-checker" />
-  <link rel="alternate" hreflang="bn-BD" href="https://courier.auraajenticai.cloud/fraud-checker" />
-  <link rel="alternate" hreflang="en" href="https://courier.auraajenticai.cloud/fraud-checker" />
-  <link rel="alternate" hreflang="x-default" href="https://courier.auraajenticai.cloud/fraud-checker" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Aura Courier" />
@@ -51,7 +48,7 @@
         "logo": "https://courier.auraajenticai.cloud/assets/courier-logo.png",
         "sameAs": [
           "https://cloud.google.com/find-a-partner/partner/aura-ajentic-ai",
-          "https://www.trustpilot.com/review/auraajenticai.cloud",
+          "https://auraajenticai.cloud/review",
           "https://www.facebook.com/auraajenticai",
           "https://www.youtube.com/@auraajentictechnologies"
         ]
@@ -125,6 +122,16 @@
     .cr { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; }
     .cr b { color: #fff; display: block; }
     .cr span { color: var(--muted); }
+    .next-step { margin-top: 14px; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(34, 211, 238, 0.35); border-radius: 12px; padding: 14px 16px; }
+    .next-step h3 { font-size: 15.5px; color: #fff; margin-bottom: 8px; }
+    .copy-box { background: #050810; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font-size: 14px; color: var(--text); margin-bottom: 10px; }
+    .copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .copy-btn { background: rgba(34, 211, 238, 0.14); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.45); border-radius: 8px; padding: 7px 13px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .copy-btn:hover { background: rgba(34, 211, 238, 0.24); }
+    .funnel-ctas { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .funnel-ctas a.cta-pri { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(110deg, #10b981, #06b6d4); color: #04121a; font-weight: 800; text-decoration: none; border-radius: 9px; padding: 10px 16px; font-size: 14.5px; }
+    .funnel-ctas a.cta-sec { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--cyan); color: var(--cyan); font-weight: 700; text-decoration: none; border-radius: 9px; padding: 10px 15px; font-size: 14px; }
+    .funnel-sub { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
     .err { color: var(--red); font-size: 14px; margin-top: 12px; display: none; }
     section.block { margin: 30px 0; }
     h2 { font-size: 22px; color: #fff; margin-bottom: 10px; font-weight: 700; }
@@ -157,8 +164,9 @@
       <a class="brand" href="/"><img src="/assets/courier-logo.png" alt="Aura Courier logo" width="30" height="30" />Aura Courier</a>
       <nav class="top-links">
         <a href="/" class="hide-sm">হোম</a>
-        <a href="/guide">গাইড</a>
-        <a href="https://auth.auraajenticai.cloud/register">ফ্রি ট্রায়াল</a>
+        <a href="https://auraajenticai.cloud/bn/guides" class="hide-sm">বাংলা গাইড</a>
+        <a href="https://client.auraajenticai.cloud/sandbox?source=fraud-checker" class="hide-sm">এজেন্ট টেস্ট</a>
+        <a href="https://auth.auraajenticai.cloud/register?source=fraud-checker&amp;next=https%3A%2F%2Fclient.auraajenticai.cloud%2Fservices">৭ দিন ফ্রি ট্রায়াল</a>
       </nav>
     </div>
   </header>
@@ -188,6 +196,19 @@
           <div class="stat"><b id="s-rate">0%</b><span>সফলতার হার</span></div>
         </div>
         <div class="couriers" id="couriers"></div>
+        <div class="next-step" id="next-step" style="display:none;">
+          <h3 id="ns-title">পরবর্তী ধাপ: কাস্টমারকে পাঠানোর রেডি মেসেজ</h3>
+          <div class="copy-box" id="ns-msg"></div>
+          <div class="copy-row">
+            <button type="button" class="copy-btn" id="ns-copy">মেসেজ কপি করুন</button>
+            <span id="ns-copied" style="font-size:13px;color:var(--emerald);display:none;">কপি হয়েছে ✓</span>
+          </div>
+          <div class="funnel-ctas">
+            <a class="cta-pri" href="https://auth.auraajenticai.cloud/register?source=fraud-checker&amp;next=https%3A%2F%2Fclient.auraajenticai.cloud%2Fservices">প্রতিটি অর্ডার নিজে থেকেই চেক করুন → ৭ দিন ফ্রি ট্রায়াল</a>
+            <a class="cta-sec" href="https://client.auraajenticai.cloud/sandbox?source=fraud-checker">সাইনআপ ছাড়াই AI এজেন্ট টেস্ট করুন</a>
+          </div>
+          <p class="funnel-sub">রিটার্ন কমানোর পুরো নিয়ম পড়ুন: <a href="https://auraajenticai.cloud/bn/guides/reduce-cod-returns">COD রিটার্ন কমানোর উপায় (বাংলা গাইড) →</a></p>
+        </div>
       </div>
     </div>
 
@@ -231,19 +252,21 @@
     </section>
 
     <section class="block dev">
-      <h2>ডেভেলপার ও অনলাইন শপের জন্য</h2>
-      <p style="color:var(--muted); font-size:15px;">প্রতিটা অর্ডারে হাতে চেক না করে চেকটা অটোমেটিক চালাতে চাইলে Aura Courier MCP ব্যবহার করুন। এক কানেকশনে ফ্রড চেকের পাশাপাশি Steadfast, Pathao, RedX, Paperfly আর Carrybee-তে পার্সেল বুকিং ও ট্র্যাকিং হয়।</p>
-      <a class="btn" href="/">Aura Courier MCP</a>
-      <a class="btn" href="/guide">সেটআপ গাইড</a>
-      <a class="btn" href="/mcp">MCP Explorer</a>
-      <p class="note">কুরিয়ার অনুযায়ী গাইড: <a href="/steadfast-api">Steadfast API</a> · <a href="/pathao-api">Pathao API</a> · <a href="/redx-api">RedX API</a> · <a href="/paperfly-api">Paperfly API</a></p>
+      <h2>প্রতিটি অর্ডারে হাতে চেক না করে অটোমেটিক করুন</h2>
+      <p style="color:var(--muted); font-size:15px;">Aura-তে কাস্টমার মেসেজ বা ওয়েবসাইটে অর্ডার করলেই নম্বরটা নিজে থেকেই যাচাই হয়। স্কোর ভালো হলে আপনার নিজের কুরিয়ারে পার্সেল বুক হয়, ঝুঁকি বেশি হলে অর্ডারটা আপনার অনুমতির জন্য আটকে থাকে।</p>
+      <div class="funnel-ctas" style="border-top:0;padding-top:12px;">
+        <a class="cta-pri" href="https://auth.auraajenticai.cloud/register?source=fraud-checker&amp;next=https%3A%2F%2Fclient.auraajenticai.cloud%2Fservices">৭ দিন ফ্রি ট্রায়াল শুরু করুন</a>
+        <a class="cta-sec" href="https://client.auraajenticai.cloud/sandbox?source=fraud-checker">সাইনআপ ছাড়া AI এজেন্ট টেস্ট করুন</a>
+        <a class="cta-sec" href="https://auraajenticai.cloud/bn/guides/reduce-cod-returns">COD রিটার্ন কমানোর বাংলা গাইড</a>
+      </div>
+      <p class="note" style="margin-top:14px;">ডেভেলপার ও API: <a href="/">Aura Courier MCP</a> · <a href="/guide">সেটআপ গাইড</a> · <a href="/steadfast-api">Steadfast</a> · <a href="/pathao-api">Pathao</a> · <a href="/redx-api">RedX</a> · <a href="/paperfly-api">Paperfly</a> · <a href="/carrybee-api">Carrybee</a></p>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
       <p style="margin-bottom:10px;">© Aura Ajentic Technologies · BD Fraud Check Free (বিডি ফ্রড চেক ফ্রি)</p>
-      <a href="/">হোম</a><a href="/guide">গাইড</a><a href="https://www.trustpilot.com/review/auraajenticai.cloud" target="_blank" rel="noopener noreferrer" style="color:#00b67a;font-weight:600;">★ Trustpilot রিভিউ</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://auraajenticai.cloud/">auraajenticai.cloud</a>
+      <a href="/">হোম</a><a href="https://auraajenticai.cloud/bn/guides">বাংলা গাইড</a><a href="https://auraajenticai.cloud/review" style="color:#10b981;font-weight:600;">★ রিভিউ দিন</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://auraajenticai.cloud/">auraajenticai.cloud</a>
     </div>
   </footer>
 
@@ -289,11 +312,40 @@
                 (has ? esc(c.total_delivered) + '/' + esc(c.total_parcels) + ' ডেলিভারি · ' + esc(c.success_rate) + '%' : 'আগের কোনো রেকর্ড নেই') +
                 '</span></div>';
             }).join('');
+            var totalP = Number(d.total_parcels || 0);
+            var nsTitle = document.getElementById('ns-title');
+            var nsMsg = document.getElementById('ns-msg');
+            var nsBox = document.getElementById('next-step');
+            var nsCopied = document.getElementById('ns-copied');
+            nsCopied.style.display = 'none';
+            if (lvl === 'HIGH') {
+              nsTitle.textContent = 'উচ্চ ঝুঁকি — অগ্রিম ডেলিভারি চার্জ চাওয়ার রেডি মেসেজ';
+              nsMsg.textContent = 'আসসালামু আলাইকুম! আপনার অর্ডারটি পেয়েছি। কুরিয়ার পলিসি অনুযায়ী শুধু ডেলিভারি চার্জটি অগ্রিম বিকাশ/নগদ করলে আজই অর্ডার কনফার্ম করে পার্সেল পাঠিয়ে দিচ্ছি।';
+            } else if (lvl === 'MEDIUM' || totalP === 0) {
+              nsTitle.textContent = totalP === 0 ? 'নতুন নম্বর — কনফার্ম করার রেডি মেসেজ' : 'মাঝারি ঝুঁকি — পাঠানোর আগে কনফার্ম মেসেজ';
+              nsMsg.textContent = 'আসসালামু আলাইকুম! আপনার অর্ডারটি কনফার্ম করার জন্য মেসেজ করলাম। পুরো ঠিকানা ও ক্যাশ অন ডেলিভারি অ্যামাউন্ট ঠিক থাকলে "কনফার্ম" লিখুন, আজই পার্সেল রেডি করছি।';
+            } else {
+              nsTitle.textContent = 'কম ঝুঁকি — দ্রুত ডিসপ্যাচ কনফার্মেশন মেসেজ';
+              nsMsg.textContent = 'আসসালামু আলাইকুম! আপনার অর্ডারটি কনফার্ম হয়েছে। আজই কুরিয়ারে পার্সেলটি বুক করে ট্র্যাকিং লিংক পাঠিয়ে দিচ্ছি।';
+            }
+            nsBox.style.display = 'block';
             out.style.display = 'block';
           })
           .catch(function () { showErr('নেটওয়ার্কে সমস্যা। ইন্টারনেট চেক করে আবার চেষ্টা করুন।'); })
           .then(function () { btn.disabled = false; btn.textContent = 'চেক করুন'; });
       });
+      var copyBtn = document.getElementById('ns-copy');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var txt = document.getElementById('ns-msg').textContent || '';
+          var done = function () { var c = document.getElementById('ns-copied'); c.style.display = 'inline'; setTimeout(function () { c.style.display = 'none'; }, 2500); };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(done).catch(done);
+          } else {
+            var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); done();
+          }
+        });
+      }
     })();
   </script>
 </body>
