@@ -282,7 +282,29 @@
       function clean(v) { return bnDigits(v).replace(/[\s\-()]/g, '').replace(/^\+?88/, ''); }
       function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
       function showErr(m) { err.textContent = m; err.style.display = 'block'; }
-      var q = new URLSearchParams(location.search).get('phone');
+      var params = new URLSearchParams(location.search);
+      var q = params.get('phone');
+      var utmSrc = params.get('utm_source') || params.get('source') || '';
+      var lastCheck = { phone_masked: null, risk_level: null, total_parcels: null, delivery_rate: null };
+      function sendFunnelEvent(evType) {
+        try {
+          var payload = JSON.stringify({
+            event_type: evType,
+            phone_masked: lastCheck.phone_masked,
+            risk_level: lastCheck.risk_level,
+            total_parcels: lastCheck.total_parcels,
+            delivery_rate: lastCheck.delivery_rate,
+            referrer: document.referrer || '',
+            utm_source: utmSrc,
+            page_path: location.pathname
+          });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon('/api/public/fraud-event', new Blob([payload], { type: 'text/plain' }));
+          } else {
+            fetch('/api/public/fraud-event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
+          }
+        } catch (e) {}
+      }
       if (q) input.value = q;
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -290,13 +312,23 @@
         var phone = clean(input.value);
         if (!/^01[3-9]\d{8}$/.test(phone)) { showErr('সঠিক ১১ ডিজিটের বাংলাদেশি মোবাইল নম্বর দিন (যেমন 017XXXXXXXX)।'); return; }
         btn.disabled = true; btn.textContent = 'চেক হচ্ছে...';
-        fetch('/api/public/fraud-demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone }) })
+        fetch('/api/public/fraud-demo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: phone, referrer: document.referrer || '', utm_source: utmSrc, page_path: location.pathname })
+        })
           .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
           .then(function (res) {
             if (res.status === 429) { showErr('এক মিনিটে অনেকগুলো চেক হয়ে গেছে। একটু পরে আবার চেষ্টা করুন।'); return; }
             var d = res.j && (res.j.data || res.j);
             if (!res.ok || !d || !d.risk_level) { showErr('এই মুহূর্তে চেক করা গেল না। একটু পরে আবার চেষ্টা করুন।'); return; }
             var lvl = String(d.risk_level).toUpperCase();
+            lastCheck = {
+              phone_masked: d.phone_masked || null,
+              risk_level: lvl,
+              total_parcels: d.total_parcels != null ? Number(d.total_parcels) : 0,
+              delivery_rate: d.delivery_success_rate || null
+            };
             var box = document.getElementById('risk');
             box.className = 'risk ' + (BN[lvl] ? lvl : 'MEDIUM');
             document.getElementById('risk-title').textContent = (BN[lvl] || lvl) + ' · ' + (d.phone_masked || '');
@@ -337,6 +369,7 @@
       var copyBtn = document.getElementById('ns-copy');
       if (copyBtn) {
         copyBtn.addEventListener('click', function () {
+          sendFunnelEvent('copy_message');
           var txt = document.getElementById('ns-msg').textContent || '';
           var done = function () { var c = document.getElementById('ns-copied'); c.style.display = 'inline'; setTimeout(function () { c.style.display = 'none'; }, 2500); };
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -346,6 +379,14 @@
           }
         });
       }
+      document.addEventListener('click', function (ev) {
+        var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+        if (!a) return;
+        var h = a.getAttribute('href') || '';
+        if (h.indexOf('auth.auraajenticai.cloud/register') !== -1) sendFunnelEvent('click_trial');
+        else if (h.indexOf('client.auraajenticai.cloud/sandbox') !== -1) sendFunnelEvent('click_sandbox');
+        else if (h.indexOf('/bn/guides') !== -1) sendFunnelEvent('click_guide');
+      });
     })();
   </script>
 </body>

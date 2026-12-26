@@ -1086,6 +1086,115 @@ app.get("/track/:code", trackingLimiter, async (req: Request, res: Response) => 
 </html>`);
 });
 
+const ALLOWED_PUBLIC_FUNNEL_EVENTS = new Set([
+  "fraud_check",
+  "copy_message",
+  "click_trial",
+  "click_sandbox",
+  "click_guide",
+]);
+
+function maskClientIp(rawIp: string): string {
+  const ip = String(rawIp || "").split(",")[0].trim().replace(/^::ffff:/, "");
+  if (!ip) return "unknown";
+  if (ip.includes(".")) {
+    const parts = ip.split(".");
+    return parts.length === 4 ? `${parts[0]}.${parts[1]}.*.*` : ip.slice(0, 24);
+  }
+  const segs = ip.split(":");
+  return segs.slice(0, 3).join(":") + ":*";
+}
+
+function classifyPublicReferrer(rawRef: string, rawUtm: string): string {
+  const utm = String(rawUtm || "").trim().slice(0, 60);
+  const ref = String(rawRef || "").trim();
+  if (!ref) return utm ? `utm:${utm}` : "Direct";
+  try {
+    const u = new URL(ref);
+    const host = u.hostname.toLowerCase().replace(/^www\./, "");
+    if (host.includes("google.")) return "Google Search";
+    if (host.includes("bing.")) return "Bing Search";
+    if (host.includes("facebook.") || host.includes("fb.") || host.includes("l.facebook.")) return "Facebook";
+    if (host.includes("instagram.")) return "Instagram";
+    if (host.includes("youtube.") || host.includes("youtu.be")) return "YouTube";
+    if (host.includes("chatgpt.") || host.includes("claude.") || host.includes("perplexity.")) return "AI Assistant";
+    if (host === "auraajenticai.cloud") {
+      if (u.pathname.startsWith("/bn/guides")) return `Bangla Guide (${u.pathname.slice(0, 48)})`;
+      if (u.pathname.startsWith("/guides")) return `English Guide (${u.pathname.slice(0, 48)})`;
+      return `Aura Site (${u.pathname.slice(0, 40)})`;
+    }
+    if (host === "courier.auraajenticai.cloud") return `Courier Hub (${u.pathname.slice(0, 40)})`;
+    return host.slice(0, 80);
+  } catch {
+    return ref.slice(0, 80);
+  }
+}
+
+function recordPublicFraudEvent(
+  req: Request,
+  ev: {
+    event_type: string;
+    phone_masked?: string | null;
+    phone_raw?: string | null;
+    risk_level?: string | null;
+    total_parcels?: number | null;
+    total_delivered?: number | null;
+    total_cancelled?: number | null;
+    delivery_rate?: string | null;
+    referrer?: string | null;
+    utm_source?: string | null;
+    page_path?: string | null;
+  }
+): void {
+  if (!dbPool || !ALLOWED_PUBLIC_FUNNEL_EVENTS.has(ev.event_type)) return;
+  try {
+    const cfIp = String(req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
+    const ua = String(req.headers["user-agent"] || "");
+    const device = /mobile|android|iphone|ipad/i.test(ua) ? "Mobile" : "Desktop";
+    const country = String(req.headers["cf-ipcountry"] || "").trim().slice(0, 8) || null;
+    const city = String(req.headers["cf-ipcity"] || "").trim().slice(0, 60) || null;
+    const visitorHash = createHash("sha256").update(`${cfIp}|${ua.slice(0, 80)}`).digest("hex").slice(0, 16);
+    const phoneHash = ev.phone_raw
+      ? createHash("sha256").update(`aura-phone:${ev.phone_raw}`).digest("hex").slice(0, 16)
+      : null;
+    const ipMasked = maskClientIp(cfIp);
+    const refSource = classifyPublicReferrer(
+      String(ev.referrer || req.headers.referer || ""),
+      String(ev.utm_source || "")
+    );
+    const utmClean = String(ev.utm_source || "").trim().slice(0, 60) || null;
+    const pageClean = String(ev.page_path || "/fraud-checker").trim().slice(0, 120);
+
+    dbPool
+      .query(
+        `INSERT INTO public.public_fraud_events
+          (event_type, phone_masked, phone_hash, risk_level, total_parcels, total_delivered, total_cancelled, delivery_rate, visitor_hash, ip_masked, country, city, referrer, utm_source, device, page_path)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+        [
+          ev.event_type,
+          ev.phone_masked || null,
+          phoneHash,
+          ev.risk_level || null,
+          ev.total_parcels ?? null,
+          ev.total_delivered ?? null,
+          ev.total_cancelled ?? null,
+          ev.delivery_rate || null,
+          visitorHash,
+          ipMasked,
+          country,
+          city,
+          refSource,
+          utmClean,
+          device,
+          pageClean,
+        ]
+      )
+      .catch(() => {});
+  } catch {
+    // Non-blocking telemetry: never disrupt public lookups
+  }
+}
+
 /**
  * NEW-03 Fix: Safe Server-Side Public Fraud Demo Endpoint (Zero Browser API Key Exposure).
  * Strictly limited to 10 requests/minute/IP and scoped exclusively to check_fraud_risk on valid BD mobile numbers.
@@ -1121,11 +1230,59 @@ app.post("/api/public/fraud-demo", publicDemoLimiter, async (req: Request, res: 
       courier_breakdown: result.courier_breakdown || [],
       recommendation: result.recommendation,
     };
+    recordPublicFraudEvent(req, {
+      event_type: "fraud_check",
+      phone_masked: safeDto.phone_masked,
+      phone_raw: rawPhone,
+      risk_level: safeDto.risk_level,
+      total_parcels: safeDto.total_parcels,
+      total_delivered: safeDto.total_delivered,
+      total_cancelled: safeDto.total_cancelled,
+      delivery_rate: safeDto.delivery_success_rate,
+      referrer: req.body?.referrer,
+      utm_source: req.body?.utm_source,
+      page_path: req.body?.page_path,
+    });
     return res.json(wrapSuccess(safeDto, "live_api"));
   } catch (err: any) {
     return res.status(502).json(wrapError(err, "live_api"));
   }
 });
+
+/**
+ * Public Fraud Checker Next-Step Funnel Event Endpoint (Copy Message / Trial / Sandbox / Guide clicks).
+ * Strictly allowlisted non-PII event types; feeds CEO Cockpit live funnel radar.
+ */
+app.post(
+  "/api/public/fraud-event",
+  publicDemoLimiter,
+  express.text({ type: "text/plain", limit: "4kb" }),
+  (req: Request, res: Response) => {
+    let body: any = req.body;
+    if (typeof body === "string") {
+      try {
+        body = JSON.parse(body);
+      } catch {
+        body = {};
+      }
+    }
+    const evType = String(body?.event_type || "").trim();
+    if (!ALLOWED_PUBLIC_FUNNEL_EVENTS.has(evType) || evType === "fraud_check") {
+      return res.status(400).json({ ok: false, error: "Invalid event_type" });
+    }
+    recordPublicFraudEvent(req, {
+      event_type: evType,
+      phone_masked: typeof body?.phone_masked === "string" ? body.phone_masked.slice(0, 20) : null,
+      risk_level: typeof body?.risk_level === "string" ? body.risk_level.slice(0, 16) : null,
+      total_parcels: Number.isFinite(Number(body?.total_parcels)) ? Number(body.total_parcels) : null,
+      delivery_rate: typeof body?.delivery_rate === "string" ? body.delivery_rate.slice(0, 16) : null,
+      referrer: body?.referrer,
+      utm_source: body?.utm_source,
+      page_path: body?.page_path,
+    });
+    return res.status(204).end();
+  }
+);
 
 /**
  * Task T9 — Health & Live Telemetry Endpoint
